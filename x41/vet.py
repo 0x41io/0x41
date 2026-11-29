@@ -219,7 +219,11 @@ def coverage(scan_path: str, scope: str | None, domain: str, exact_count: int = 
                 which mønømi checks directly whatever the sources found
     Every failed or cut-short source is listed with mønømi's reason. crt.sh's
     website and database hold the same data: one failing while the other
-    worked leaves no gap (mønømi's own baseline_gaps decides)."""
+    worked leaves no gap (mønømi's own baseline_gaps decides).
+    A source that answered with a sample by design (mønømi v1.32.2:
+    subdomain.center without a key) is listed under "sampled", never makes a
+    vet partial: it would on every big domain, and a warning that's always on
+    hides the day a source really fails (v0.12.1)."""
     from monomi.cli import CRTSH_BEHIND, SOURCE_NAMES, baseline_gaps
     scan = _scan(scan_path)
     errors = {str(k): str(v) for k, v in (scan.get("errors") or {}).items()}
@@ -227,14 +231,18 @@ def coverage(scan_path: str, scope: str | None, domain: str, exact_count: int = 
     # "behind": crt.sh answered but hasn't indexed the certificates yet, not broken (mønømi's words)
     failed = [{"source": name, "why": why, **({"behind": True} if why.startswith(CRTSH_BEHIND) else {})}
               for name, why in errors.items()]
-    cut_short = [{"source": name, "why": str(sources[key]["partial"])} for name, key in SOURCE_NAMES.items()
-                 if (sources.get(key) or {}).get("partial") and not sources[key].get("from_saved")]
+    incomplete = [(name, key) for name, key in SOURCE_NAMES.items()
+                  if (sources.get(key) or {}).get("partial") and not sources[key].get("from_saved")]
+    cut_short = [{"source": name, "why": str(sources[key]["partial"])} for name, key in incomplete
+                 if not sources[key].get("sampled")]
+    sampled = [{"source": name, "why": str(sources[key]["partial"])} for name, key in incomplete
+               if sources[key].get("sampled")]
     answered = sum(1 for name, key in SOURCE_NAMES.items() if name not in errors and key in sources)
     gaps = baseline_gaps({"errors": errors, "sources": sources}) if errors else []
     kind = scope_kind(scope, domain)
     out = {"word": "complete", "why": None, "scope_kind": kind,
            "sources": {"answered": answered, "total": len(SOURCE_NAMES),
-                       "failed": failed, "cut_short": cut_short}}
+                       "failed": failed, "cut_short": cut_short, "sampled": sampled}}
     missing = gaps + [c["source"] for c in cut_short if c["source"] not in gaps]
     if missing and kind != "exact hosts":
         out["word"] = "partial"

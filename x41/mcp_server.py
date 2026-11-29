@@ -270,7 +270,8 @@ def vet_summary(st: dict) -> dict:
         out["coverage"] = {"word": cov.get("word"), "why": cov.get("why"), "scope_kind": cov.get("scope_kind"),
                            "sources": {"answered": src.get("answered"), "total": src.get("total"),
                                        "failed": (src.get("failed") or [])[:LIST_CAP],
-                                       "cut_short": (src.get("cut_short") or [])[:LIST_CAP]}}
+                                       "cut_short": (src.get("cut_short") or [])[:LIST_CAP],
+                                       "sampled": (src.get("sampled") or [])[:LIST_CAP]}}
     oos = rec.get("out_of_scope")
     if oos:
         out["out_of_scope_count"] = oos.get("count", 0)

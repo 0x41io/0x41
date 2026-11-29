@@ -153,6 +153,8 @@ def _coverage(rec: dict) -> list:
     out += [f"  - {md(f['source'])} {'is behind' if f.get('behind') else 'failed'}: {md(f['why'])}"
             for f in src.get("failed") or []]
     out += [f"  - {md(c['source'])} was cut short: {md(c['why'])}" for c in src.get("cut_short") or []]
+    out += [f"  - {md(c['source'])} gave a sample by design ({md(c['why'])}): not counted as a gap"
+            for c in src.get("sampled") or []]
     oos = rec.get("out_of_scope")
     if oos:
         out.append(f"- Out of scope: {oos['count']} host(s), left out of the evidence "

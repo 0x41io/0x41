@@ -424,14 +424,14 @@ def test_a_wildcard_scope_with_failed_sources_is_partial(tmp_path, capsys):
     cov = rec["coverage"]
     assert cov["word"] == "partial" and cov["scope_kind"] == "wildcard"
     assert cov["why"] == "hosts may be missing: crt.sh, crt.sh database, AlienVault OTX didn't answer in full"
-    assert cov["sources"]["answered"] == 1 and cov["sources"]["total"] == 4   # Cert Spotter only
+    assert cov["sources"]["answered"] == 1 and cov["sources"]["total"] == 7   # Cert Spotter only (mønømi v1.32: 7)
     assert {f["source"]: f["why"] for f in cov["sources"]["failed"]}["crt.sh"] == "HTTP 502"
     # The summary line can't say clean
     assert "coverage partial" in report.tally(rec)
     text = (run_dir / "report.md").read_text()
     section = text.split("## Coverage", 1)[1].split("##", 1)[0]
     assert "**partial**: hosts may be missing" in section
-    assert "- Sources: 1 of 4 answered (scope: wildcard)" in section
+    assert "- Sources: 1 of 7 answered (scope: wildcard)" in section
     assert "  - AlienVault OTX failed: read timed out; using the saved copy" in section
     assert "- Out of scope: 147 host(s)" in section and "and 137 more" in section
     assert "coverage partial: hosts may be missing" in capsys.readouterr().out   # said during the run
@@ -475,6 +475,40 @@ def test_a_source_cut_short_makes_a_whole_domain_scan_partial(tmp_path):
     assert cov["word"] == "partial"
     assert cov["sources"]["cut_short"] == [{"source": "Cert Spotter", "why": "stopped at the 5-page cap"}]
     assert "Cert Spotter was cut short: stopped at the 5-page cap" in (run_dir / "report.md").read_text()
+
+
+def test_a_by_design_sample_is_noted_never_a_gap(tmp_path, capsys):
+    # mønømi v1.32.2: subdomain.center without a key sends a random sample on big
+    # domains, every time. Partial would then mean nothing, so it's a note.
+    why = "returned a random sample of 500 names (the keyless limit)"
+    scan = {"errors": {}, "sources": {"crt.sh": {}, "crt.sh database": {}, "certspotter": {}, "otx": {},
+                                      "subdomain.center": {"partial": why, "sampled": True}}}
+    _, run_dir = go(tmp_path, Fake(scan_json=scan))
+    rec = json.loads((run_dir / "run.json").read_text())
+    cov = rec["coverage"]
+    assert cov["word"] == "complete" and cov["why"] is None
+    assert cov["sources"]["cut_short"] == [] and cov["sources"]["sampled"] == [{"source": "subdomain.center",
+                                                                                "why": why}]
+    assert report.coverage_lines(rec) == [] and "coverage" not in report.tally(rec)   # stays quiet
+    assert f"  - subdomain.center gave a sample by design ({why}): not counted as a gap" in \
+        (run_dir / "report.md").read_text()
+
+
+def test_a_sample_next_to_a_real_cut_is_still_partial(tmp_path):
+    scan = {"errors": {}, "sources": {"crt.sh": {}, "crt.sh database": {}, "otx": {},
+                                      "certspotter": {"partial": "stopped at the 5-page cap"},
+                                      "subdomain.center": {"partial": "a sample", "sampled": True}}}
+    _, run_dir = go(tmp_path, Fake(scan_json=scan))
+    cov = json.loads((run_dir / "run.json").read_text())["coverage"]
+    assert cov["word"] == "partial" and cov["why"] == "hosts may be missing: Cert Spotter didn't answer in full"
+
+
+def test_without_the_sampled_split_every_big_vet_read_partial(tmp_path, monkeypatch):
+    # The removal test: treat the sample like any cut-short source, as v0.12.0 did
+    scan = {"errors": {}, "sources": {"crt.sh": {}, "crt.sh database": {}, "certspotter": {}, "otx": {},
+                                      "subdomain.center": {"partial": "a sample"}}}   # no "sampled": pre-v1.32.2
+    _, run_dir = go(tmp_path, Fake(scan_json=scan))
+    assert json.loads((run_dir / "run.json").read_text())["coverage"]["word"] == "partial"
 
 
 def test_a_full_clean_scan_stays_quiet(tmp_path, capsys):
