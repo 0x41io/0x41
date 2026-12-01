@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from x41 import approvals, mcp_server
+from s33k import approvals, mcp_server
 
 JOB = "example.test/2026-11-16_180000"
 REQ = ["GET https://www.example.test/  (through the CDN)", "GET the origin 198.51.100.7 with Host: www.example.test"]
@@ -32,8 +32,8 @@ def refused(name, args, match):
 @pytest.fixture
 def lab(tmp_path, monkeypatch):
     """A finished vet with L2 waiting, a scope file, and fake akashi / kaidoku."""
-    monkeypatch.setenv("X41_HOME", str(tmp_path / "x41"))
-    run = tmp_path / "x41" / "runs" / JOB
+    monkeypatch.setenv("S33K_HOME", str(tmp_path / "s33k"))
+    run = tmp_path / "s33k" / "runs" / JOB
     run.mkdir(parents=True)
     (run / "scan.json").write_text("{}")
     (run / "run.json").write_text(json.dumps({"domain": "example.test", "not_proven": [
@@ -66,7 +66,7 @@ def lab(tmp_path, monkeypatch):
 
 
 def person_approves(rid, scope, now=None):
-    """What `0x41 approve RID --scope FILE` does when the person types yes."""
+    """What `s33k approve RID --scope FILE` does when the person types yes."""
     return approvals.approve(rid, scope, now=now, ask=lambda q: "yes", interactive=lambda: True,
                              out=lambda s: None)
 
@@ -74,7 +74,7 @@ def person_approves(rid, scope, now=None):
 def test_the_whole_flow_runs_once(lab, capsys):
     asked = call("prove_request", {"job_id": JOB})
     rid = asked["rid"]
-    assert asked["ask_the_person_to_run"] == f"0x41 approve {rid} --scope scope.txt"
+    assert asked["ask_the_person_to_run"] == f"s33k approve {rid} --scope scope.txt"
     assert lab["sent"] == []  # asking sends nothing
 
     refused("prove_run", {"rid": rid}, "approve it first")  # the agent can't skip the person

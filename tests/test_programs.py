@@ -8,7 +8,7 @@ from datetime import datetime
 
 import pytest
 
-from x41 import cli, jobs, programs, vet as vet_mod
+from s33k import cli, jobs, programs, vet as vet_mod
 from tests.test_vet import Fake
 
 SCOPE = "shop.test\n*.shop.test\napi-eu.shop.test\napi-us.shop.test\n!old.shop.test\nother.test\n"
@@ -16,8 +16,8 @@ SCOPE = "shop.test\n*.shop.test\napi-eu.shop.test\napi-us.shop.test\n!old.shop.t
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("X41_HOME", str(tmp_path / "x41"))
-    folder = tmp_path / "x41" / "programs"
+    monkeypatch.setenv("S33K_HOME", str(tmp_path / "s33k"))
+    folder = tmp_path / "s33k" / "programs"
     folder.mkdir(parents=True)
     (folder / "shop.txt").write_text(SCOPE)
     return folder
@@ -118,6 +118,6 @@ def test_cli_program_resolves_by_name_and_refuses_an_unknown_one(home, monkeypat
 
 def test_a_background_vet_is_never_active_with_or_without_a_program():
     cmd = jobs.default_command("shop.test", "/runs/x", None, "shop")
-    assert cmd[:4] == [sys.executable, "-m", "x41", "vet"] and "--no-active" in cmd
+    assert cmd[:4] == [sys.executable, "-m", "s33k", "vet"] and "--no-active" in cmd
     assert cmd[cmd.index("--program") + 1] == "shop"
     assert "--program" not in jobs.default_command("shop.test", "/runs/x", None)

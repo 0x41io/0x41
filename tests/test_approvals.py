@@ -1,5 +1,5 @@
 """
-Approvals (x41/approvals.py), issue #2: an active proof runs only after a
+Approvals (s33k/approvals.py), issue #2: an active proof runs only after a
 person typed yes in a terminal, for exactly what was shown, once, in time,
 with the scope file unchanged. A fake akashi plan stands in for the real
 one, so the rules are tested directly and nothing is sent anywhere.
@@ -14,7 +14,7 @@ import pytest
 
 from monomi import scope as scope_mod
 
-from x41 import approvals, cli, jobs
+from s33k import approvals, cli, jobs
 
 JOB = "example.test/2026-11-16_180000"
 T0 = datetime(2026, 11, 16, 19, 0, 0, tzinfo=timezone.utc)
@@ -69,7 +69,7 @@ def test_request_makes_a_pending_approval_and_sends_nothing(lab):
     out = approvals.request(JOB, root=lab["root"], now=T0)
     assert re.fullmatch(r"[a-z2-9]{4}-[a-z2-9]{4}", out["rid"])
     assert out["status"] == "pending" and out["lead_ids"] == ["L2", "L9"]
-    assert out["ask_the_person_to_run"] == f"0x41 approve {out['rid']} --scope scope.txt"
+    assert out["ask_the_person_to_run"] == f"s33k approve {out['rid']} --scope scope.txt"
     data = saved(lab, out["rid"])
     assert data["state"] == "pending" and data["expires"] == "2026-11-16T20:00:00+00:00"
     assert [e["event"] for e in data["events"]] == ["requested"]
@@ -188,7 +188,7 @@ def test_claim_runs_once(lab):
 
 def test_claim_before_approval_says_how(lab):
     rid = approvals.request(JOB, root=lab["root"], now=T0)["rid"]
-    how = f"pending: the person running 0x41 has to approve it first with `0x41 approve {rid} --scope FILE`"
+    how = f"pending: the person running s33k has to approve it first with `s33k approve {rid} --scope FILE`"
     with pytest.raises(approvals.ApprovalError, match=how):
         approvals.claim(rid, root=lab["root"], now=T0, plan=plan_for())
 
@@ -243,7 +243,7 @@ def test_every_refusal_is_on_record(lab):
 # --- the command ------------------------------------------------------------------
 
 def test_cli_approve_reports_a_refusal(lab, capsys, monkeypatch):
-    monkeypatch.setenv("X41_HOME", str(lab["tmp"]))
+    monkeypatch.setenv("S33K_HOME", str(lab["tmp"]))
     assert cli.main(["approve", "k7m2-x9pq", "--scope", lab["scope"]]) == 2
     assert "no approval request with id k7m2-x9pq" in capsys.readouterr().err
 
@@ -253,10 +253,10 @@ def test_cli_approve_needs_a_scope_file():
         cli.main(["approve", "k7m2-x9pq"])
 
 
-# --- shared core (v0.6.0): what 0x41 gains from mønømi's approvals core -----------
+# --- shared core (v0.6.0): what s33k gains from mønømi's approvals core -----------
 
 def test_a_second_server_can_not_run_it_too(lab):
-    # Another `0x41 mcp` process already claimed it (its .used file exists):
+    # Another `s33k mcp` process already claimed it (its .used file exists):
     # this one must refuse, even though its own copy of the record says approved
     rid, _, _ = approved(lab)
     (lab["tmp"] / "runs" / JOB / "approvals" / f"{rid}.used").write_text("")

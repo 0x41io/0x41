@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from x41 import app_approvals, cli, mcp_server
+from s33k import app_approvals, cli, mcp_server
 
 RECORD = '{"id": 2, "owner": "bob", "text": "planted"}'
 VULNERABLE = [(200, '{"token": "O"}'), (200, RECORD), (401, ""), (200, '{"token": "A"}'), (200, RECORD)]
@@ -35,9 +35,9 @@ def refused(name, args, match):
 @pytest.fixture
 def lab(tmp_path, monkeypatch):
     """A case in cases/, a scope file, a 600 creds file, and a fake network."""
-    monkeypatch.setenv("X41_HOME", str(tmp_path / "x41"))
+    monkeypatch.setenv("S33K_HOME", str(tmp_path / "s33k"))
     monkeypatch.setenv("AKASHI_HOME", str(tmp_path / "akashi"))
-    cases = tmp_path / "x41" / "cases"
+    cases = tmp_path / "s33k" / "cases"
     cases.mkdir(parents=True)
     (cases / "notes-idor.toml").write_text(CASE)
     scope = tmp_path / "scope.txt"
@@ -59,7 +59,7 @@ def lab(tmp_path, monkeypatch):
 
 
 def person_approves(rid, lab, now=None, creds=None):
-    """What `0x41 approve RID --scope FILE --creds FILE` does when the person types yes."""
+    """What `s33k approve RID --scope FILE --creds FILE` does when the person types yes."""
     return app_approvals.approve(rid, lab["scope"], creds or lab["creds"], now=now, ask=lambda q: "yes",
                                  interactive=lambda: True, out=lambda s: None)
 
@@ -74,7 +74,7 @@ def test_list_cases_shows_names_and_nothing_secret(lab):
 def test_the_whole_flow_confirms_once_and_never_shows_a_password(lab):
     asked = call("app_request", {"case": "notes-idor"})
     rid = asked["rid"]
-    assert asked["status"] == "pending" and f"0x41 approve {rid}" in asked["ask_the_person_to_run"]
+    assert asked["status"] == "pending" and f"s33k approve {rid}" in asked["ask_the_person_to_run"]
     refused("app_run", {"rid": rid}, "approve it first")        # Claude can't skip the person
     assert lab["net"]["sent"] == []
 
@@ -160,7 +160,7 @@ def test_an_expired_approval_sends_nothing(lab):
 
 
 def test_the_cli_routes_app_ids_and_keeps_creds_off_vet_approvals(lab, capsys, monkeypatch):
-    monkeypatch.setattr("x41.cli.check_versions", lambda: True)
+    monkeypatch.setattr("s33k.cli.check_versions", lambda: True)
     monkeypatch.setattr("sys.stdin", type("Tty", (), {"isatty": lambda self: True})())  # a person is there
     rid = call("app_request", {"case": "notes-idor"})["rid"]
     assert cli.main(["approve", rid, "--scope", lab["scope"]]) == 2           # app id, no --creds
@@ -185,7 +185,7 @@ def test_a_plan_that_changed_after_approval_refuses_and_sends_nothing(lab, monke
     assert lab["net"]["sent"] == []
 
 
-# --- v0.10.1: a privileged_function case (akashi v0.5.0) flows through 0x41 -------
+# --- v0.10.1: a privileged_function case (akashi v0.5.0) flows through s33k -------
 
 PRIV_CASE = ('type = "privileged_function"\nbase = "https://app.41xlab.test"\n'
              'resource = "/api/admin/users"\nprivileged = "admin"\nactor = "alice"\n'

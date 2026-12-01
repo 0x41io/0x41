@@ -1,6 +1,6 @@
 """
-The startup version check (x41/versions.py): an installed tool older than
-0x41's pin stops 0x41 with the exact fix, before anything else can crash.
+The startup version check (s33k/versions.py): an installed tool older than
+s33k's pin stops s33k with the exact fix, before anything else can crash.
 No network: pins and installed versions are faked, except the test that the
 pins really come from pyproject.toml.
 """
@@ -10,16 +10,16 @@ import tomllib
 
 import pytest
 
-from x41 import cli, versions
+from s33k import cli, versions
 
-URL = "git+https://github.com/0x41io/monomi"
-PINS = {"monomi": ("1.21.0", URL), "akashi": ("0.2.8", "git+https://github.com/0x41io/akashi"),
-        "kaidoku": ("0.10.0", "git+https://github.com/0x41io/kaidoku")}
+URL = "git+https://github.com/OSLO-33/monomi"
+PINS = {"monomi": ("1.21.0", URL), "akashi": ("0.2.8", "git+https://github.com/OSLO-33/akashi"),
+        "kaidoku": ("0.10.0", "git+https://github.com/OSLO-33/kaidoku")}
 
 
 @pytest.fixture
 def suite(monkeypatch):
-    """Pins as 0x41 v0.6.x has them; installed versions set per test."""
+    """Pins as s33k v0.6.x has them; installed versions set per test."""
     have = {"monomi": "1.21.0", "akashi": "0.2.8", "kaidoku": "0.10.0"}
     monkeypatch.setattr(versions, "pins", lambda: dict(PINS))
     monkeypatch.setattr(versions, "installed", lambda name: have[name])
@@ -34,7 +34,7 @@ def test_todays_failure_an_old_monomi_refuses_with_the_fix(suite):
     suite["monomi"] = "1.19.0"   # what the venv really had on 2026-11-21
     problems, _ = versions.check("0.6.1")
     assert len(problems) == 1
-    assert "monomi 1.19.0 is installed, but 0x41 0.6.1 needs 1.21.0" in problems[0]
+    assert "monomi 1.19.0 is installed, but s33k 0.6.1 needs 1.21.0" in problems[0]
     assert f'pip install --force-reinstall --no-deps "monomi @ {URL}@v1.21.0"' in problems[0]
 
 
@@ -61,7 +61,7 @@ def test_versions_compare_as_numbers_not_text(have, want, older):
 def test_the_pins_are_read_from_pyproject_not_copied():
     pins = versions.pins()
     if not pins:
-        pytest.skip("0x41 isn't installed in this environment")
+        pytest.skip("s33k isn't installed in this environment")
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(root, "pyproject.toml"), "rb") as f:
         deps = tomllib.load(f)["project"]["dependencies"]
@@ -81,8 +81,8 @@ def test_commands_that_use_the_tools_refuse_on_stderr(monkeypatch, capsys, argv)
     old_monomi(monkeypatch)
     assert cli.main(argv) == 2
     out, err = capsys.readouterr()
-    assert out == ""   # stdout stays clean: for `0x41 mcp` it's the MCP channel
-    assert "0x41 can't start" in err and "monomi 1.19.0" in err
+    assert out == ""   # stdout stays clean: for `s33k mcp` it's the MCP channel
+    assert "s33k can't start" in err and "monomi 1.19.0" in err
 
 
 def test_mcp_setup_is_not_blocked(monkeypatch):
@@ -90,6 +90,6 @@ def test_mcp_setup_is_not_blocked(monkeypatch):
     # suite is out of date, or you couldn't fix things from the terminal
     old_monomi(monkeypatch)
     ran = {}
-    from x41 import mcp_setup
+    from s33k import mcp_setup
     monkeypatch.setattr(mcp_setup, "main", lambda **kw: ran.setdefault("setup", 0))
     assert cli.main(["mcp", "setup"]) == 0 and "setup" in ran

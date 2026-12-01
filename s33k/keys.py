@@ -1,13 +1,13 @@
 """
 API keys for vets, started from Claude or from a terminal.
 
-The Claude app starts `0x41 mcp` without reading ~/.bashrc, so keys set
+The Claude app starts `s33k mcp` without reading ~/.bashrc, so keys set
 there never reach the vets it starts, and mønømi's OTX source falls back to
 its saved copy. The tools already read their keys from the environment, and
 every vet inherits the server's, so the server loads them from one file at
 startup:
 
-    ~/.config/0x41/keys.env        OTX_API_KEY=...   (one per line, # comments ok)
+    ~/.config/oslo33/keys.env        OTX_API_KEY=...   (one per line, # comments ok)
 
 Rules:
 - Only OTX_API_KEY and NVD_API_KEY load. Anything else is ignored with a
@@ -17,10 +17,10 @@ Rules:
 - Values are never printed, logged or returned: only names.
 - A key already set in the environment wins.
 
-`0x41 mcp keys` writes the file from the keys set in your terminal, so you
+`s33k mcp keys` writes the file from the keys set in your terminal, so you
 never type them: it shows the names (not the values) and asks first.
 
-Since v0.11.1 `0x41 vet` in a terminal loads the same file too (load_for_vet),
+Since v0.11.1 `s33k vet` in a terminal loads the same file too (load_for_vet),
 so a key saved once works everywhere; a key set in the terminal still wins.
 """
 
@@ -32,7 +32,24 @@ ALLOWED = ("OTX_API_KEY", "NVD_API_KEY")
 
 
 def keys_path() -> str:
+    return os.path.join(os.path.expanduser("~"), ".config", "oslo33", "keys.env")
+
+
+def old_keys_path() -> str:
+    """Where the file lived before the suite was renamed (v0.13.0). Only
+    looked at to say it should be moved; keys are never loaded from it."""
     return os.path.join(os.path.expanduser("~"), ".config", "0x41", "keys.env")
+
+
+MOVE_CMD = "mv ~/.config/0x41 ~/.config/oslo33"
+
+
+def left_behind_note(path: str, old: str | None) -> str | None:
+    """A note when the key file is missing but the pre-rename one exists."""
+    if old and not os.path.lexists(path) and os.path.lexists(old):
+        return (f"no key file ({path}), but the old one is still at {old} (the suite was renamed "
+                f"to OSLO33): running without OTX / NVD keys until you move it: {MOVE_CMD}")
+    return None
 
 
 def private_problem(path: str) -> str | None:
@@ -72,14 +89,20 @@ def read(path: str) -> tuple[dict, list]:
     return keys, notes
 
 
-def load(path: str | None = None, environ=None) -> list:
+def load(path: str | None = None, environ=None, old: str | None = None) -> list:
     """Put the file's keys into the environment (so every vet inherits them).
-    Returns lines for the server's startup notes: names only."""
-    path = path or keys_path()
+    Returns lines for the server's startup notes: names only. `old` is the
+    pre-rename file to look for (default: the real one, only when path is
+    the default too)."""
+    if path is None:
+        path, old = keys_path(), old or old_keys_path()
     environ = os.environ if environ is None else environ
+    note = left_behind_note(path, old)
+    if note:
+        return [note]
     if not os.path.lexists(path):
         return [f"no key file ({path}): vets started here run without OTX / NVD keys "
-                "(`0x41 mcp keys` writes one)"]
+                "(`s33k mcp keys` writes one)"]
     problem = private_problem(path)
     if problem:
         return [f"key file refused, running without it: {problem}"]
@@ -97,13 +120,19 @@ def load(path: str | None = None, environ=None) -> list:
     return out + notes
 
 
-def load_for_vet(path: str | None = None, environ=None) -> list:
-    """`0x41 vet` (v0.11.1): the same file and rules as load(), but only says
+def load_for_vet(path: str | None = None, environ=None, old: str | None = None) -> list:
+    """`s33k vet` (v0.11.1): the same file and rules as load(), but only says
     something when it matters: which keys it loaded, or why the file was
     refused. Quiet when there's no file or every key was already set (a vet
-    started over MCP already has the server's keys). Names only."""
-    path = path or keys_path()
+    started over MCP already has the server's keys). Names only. A key file
+    left in the pre-rename folder is the one case that speaks up without a
+    file (v0.13.0)."""
+    if path is None:
+        path, old = keys_path(), old or old_keys_path()
     environ = os.environ if environ is None else environ
+    note = left_behind_note(path, old)
+    if note:
+        return [note]
     if not os.path.lexists(path):
         return []
     problem = private_problem(path)
@@ -117,7 +146,7 @@ def load_for_vet(path: str | None = None, environ=None) -> list:
 
 
 def write_from_env(path: str | None = None, environ=None, ask=input, out=print) -> int:
-    """`0x41 mcp keys`: write the allowed keys set in this terminal to the
+    """`s33k mcp keys`: write the allowed keys set in this terminal to the
     key file, readable only by you. Shows names, never values; asks first."""
     path = path or keys_path()
     environ = os.environ if environ is None else environ
@@ -149,7 +178,7 @@ def write_from_env(path: str | None = None, environ=None, ask=input, out=print) 
     tmp = path + ".tmp"
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # 600 from the first byte
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write("# API keys for vets started from Claude (0x41 mcp). Only you can read this file.\n")
+        f.write("# API keys for vets started from Claude (s33k mcp). Only you can read this file.\n")
         for name, value in keys.items():
             f.write(f"{name}={value}\n")
     os.chmod(tmp, 0o600)

@@ -1,5 +1,5 @@
 import sys
 
-from x41.cli import main
+from s33k.cli import main
 
 sys.exit(main())

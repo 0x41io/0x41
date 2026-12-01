@@ -1,5 +1,5 @@
 """
-Background vets (x41/jobs.py), with a stand-in command instead of a real vet,
+Background vets (s33k/jobs.py), with a stand-in command instead of a real vet,
 so nothing is scanned. What's checked: a job runs in its own process and
 reports running / done / failed; one runs at a time; job ids can't reach
 outside runs/; the real command is never active.
@@ -13,7 +13,7 @@ from datetime import datetime
 
 import pytest
 
-from x41 import jobs, vet as vet_mod
+from s33k import jobs, vet as vet_mod
 
 NOW = datetime(2026, 11, 16, 18, 0, 0)
 JOB = "example.test/2026-11-16_180000"
@@ -32,7 +32,7 @@ FINISHES = stand_in(
     "print('[1/4] monomi   scanning example.test (passive)')\n"
     "rec = {'domain': 'example.test', 'leads': [{'id': 'P1', 'state': 'open'}], 'not_proven': []}\n"
     "json.dump(rec, open(os.path.join(sys.argv[1], 'run.json'), 'w'))\n")
-FAILS = stand_in("import sys; print('0x41: monomi did not finish'); sys.exit(2)")
+FAILS = stand_in("import sys; print('s33k: monomi did not finish'); sys.exit(2)")
 WAITS = stand_in("import time; time.sleep(30)")
 
 
@@ -167,7 +167,7 @@ def test_list_jobs_newest_first_and_by_domain(tmp_path):
 
 def test_the_real_command_is_never_active():
     cmd = jobs.default_command("example.test", "/runs/example.test/x", "hosts.txt")
-    assert cmd[:5] == [sys.executable, "-m", "x41", "vet", "example.test"]
+    assert cmd[:5] == [sys.executable, "-m", "s33k", "vet", "example.test"]
     assert "--no-active" in cmd and "--scope" not in cmd
     assert cmd[cmd.index("--run-dir") + 1] == "/runs/example.test/x"
     assert cmd[cmd.index("--hosts") + 1] == "hosts.txt"
@@ -190,7 +190,7 @@ NO_NETWORK_CHILD = (
 
 
 def test_the_real_command_starts_a_real_vet(tmp_path, monkeypatch):
-    """`python -m x41 vet ... --run-dir` really parses; with a run folder
+    """`python -m s33k vet ... --run-dir` really parses; with a run folder
     outside runs/ it refuses before any tool runs (so nothing is scanned).
     The child process gets a sitecustomize.py that blocks the network, so
     even if that refusal ever broke, this test couldn't go online."""
@@ -198,8 +198,8 @@ def test_the_real_command_starts_a_real_vet(tmp_path, monkeypatch):
     site.mkdir()
     (site / "sitecustomize.py").write_text(NO_NETWORK_CHILD)
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, [str(site), os.environ.get("PYTHONPATH")])))
-    monkeypatch.setenv("X41_HOME", str(tmp_path / "home"))
-    out = jobs.start("example.test", root=str(tmp_path / "runs"), now=NOW)  # runs/ != X41_HOME/runs
+    monkeypatch.setenv("S33K_HOME", str(tmp_path / "home"))
+    out = jobs.start("example.test", root=str(tmp_path / "runs"), now=NOW)  # runs/ != S33K_HOME/runs
     done = wait_for(out["job_id"], str(tmp_path / "runs"), "failed", seconds=30)
     assert "--run-dir must be a folder inside" in "\n".join(done["log_tail"])
 

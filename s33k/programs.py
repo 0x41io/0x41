@@ -1,9 +1,9 @@
 """
 Bug bounty programs: a scope file per program, named, so a vet can be scoped
-from the terminal (`0x41 vet DOMAIN --program NAME`) or by an agent over MCP
+from the terminal (`s33k vet DOMAIN --program NAME`) or by an agent over MCP
 (`vet_start(domain, program=NAME)`) without anyone handing it a path.
 
-A program is programs/<name>.txt in 0x41's data folder, in mønømi's scope
+A program is programs/<name>.txt in s33k's data folder, in mønømi's scope
 format (one rule per line: `example.com`, `*.example.com`, `!excluded.example.com`),
 so a program's scope list can be pasted in. The person writes these files;
 an agent can only name one, the same rule as app-check cases (cases/<name>.toml):
@@ -15,14 +15,14 @@ What a program does in a vet (v0.10.0), all passive:
   - its exact in-scope hosts under the vetted domain go to mønømi as extra
     hosts, so hosts certificate logs never show (behind a wildcard
     certificate) are still checked.
-Active proofs still need a person: `0x41 approve` at a terminal, or `0x41 vet
+Active proofs still need a person: `s33k approve` at a terminal, or `s33k vet
 --scope` in one. A vet started over MCP never runs them.
 """
 
 import os
 import re
 
-from x41 import home
+from s33k import home
 
 # Same shape as an app-check case name: letters, digits, - and _
 PROGRAM_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
@@ -54,7 +54,7 @@ def program_path(name: str) -> str:
 def exact_hosts(scope_path: str, domain: str) -> list[str]:
     """The scope file's exact in-scope hosts under this domain (not the domain
     itself, not wildcards, not excluded), for mønømi to check as extra hosts.
-    Read with mønømi's own scope parser, so 0x41 reads the file the same way."""
+    Read with mønømi's own scope parser, so s33k reads the file the same way."""
     from monomi import scope as monomi_scope
     s = monomi_scope.load(scope_path)
     domain = domain.lower().rstrip(".")

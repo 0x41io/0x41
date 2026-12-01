@@ -1,5 +1,5 @@
 """
-`0x41 vet DOMAIN`: the whole suite in one command.
+`s33k vet DOMAIN`: the whole suite in one command.
 
     [1/4] mønømi   a passive scan (its own command, live output)
     [2/4] akashi   passive proofs: DNS / registry (+ one DNS question to a parent zone's nameserver
@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable
 
-from x41 import home, report
+from s33k import home, report
 
 # Monomi's passive checks: certificate logs, DNS, email records, and Shodan's
 # existing port/CVE data (--ports; around-the-CDN proofs need it). None of
@@ -101,7 +101,7 @@ def clean_target(domain: str) -> str:
     (monomi.cli.clean_domain): 'https://www.Example.com/x' -> 'example.com'.
 
     Raises ValueError for anything that isn't a domain (empty, a typo like
-    'example.com--hosts', a path), so 0x41 refuses exactly what mønømi would,
+    'example.com--hosts', a path), so s33k refuses exactly what mønømi would,
     before anything runs. One rule, kept in one place."""
     from monomi.cli import clean_domain
     return clean_domain(domain)
@@ -283,14 +283,14 @@ def vet(domain: str, *, scope: str | None = None, ai: bool = False, active: bool
     try:
         domain = clean_target(domain)
     except ValueError as e:
-        print(f"0x41: {e}; nothing ran.", file=sys.stderr)
+        print(f"s33k: {e}; nothing ran.", file=sys.stderr)
         return 2
     if bbot_file and not os.path.isfile(bbot_file):
-        print(f"0x41: BBOT file not found: {bbot_file}; nothing ran.", file=sys.stderr)
+        print(f"s33k: BBOT file not found: {bbot_file}; nothing ran.", file=sys.stderr)
         return 2
     root = out_root or home.data_dir("runs")
     if run_dir is not None and not inside(run_dir, root):
-        print(f"0x41: --run-dir must be a folder inside {root}; nothing ran.", file=sys.stderr)
+        print(f"s33k: --run-dir must be a folder inside {root}; nothing ran.", file=sys.stderr)
         return 2
     tools = tools or default_tools()
     now = now or datetime.now()
@@ -308,18 +308,18 @@ def vet(domain: str, *, scope: str | None = None, ai: bool = False, active: bool
     with_bbot = ", with BBOT's hostnames" if bbot_file else ""
     step(1, "mønømi", f"scanning {domain} (passive){scoped}{with_bbot}")
     if scope:
-        from x41 import programs
+        from s33k import programs
         try:
             rec["scope_hosts"] = programs.exact_hosts(scope, domain)
         except OSError as e:
-            print(f"0x41: can't read the scope file: {e}; nothing ran.", file=sys.stderr)
+            print(f"s33k: can't read the scope file: {e}; nothing ran.", file=sys.stderr)
             return 2
         if rec["scope_hosts"]:
             print(f"         {len(rec['scope_hosts'])} exact host(s) from the scope added as extra hosts")
     hosts_for_monomi = merged_hosts(run_dir, hosts_file, rec["scope_hosts"])
     code = tools.scan(domain, scan_path, hosts_for_monomi, scope, **({"bbot": bbot_file} if bbot_file else {}))
     if code != 0 or not os.path.exists(scan_path):
-        print(f"\n0x41: monomi didn't finish (exit {code}); nothing else ran.", file=sys.stderr)
+        print(f"\ns33k: monomi didn't finish (exit {code}); nothing else ran.", file=sys.stderr)
         return 2
     rec["left_out"] = left_out(scan_path)
     if rec["left_out"]:

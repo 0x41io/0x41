@@ -1,4 +1,4 @@
-"""0x41 diff: one test per row of the levels table (issue #3), plus the
+"""s33k diff: one test per row of the levels table (issue #3), plus the
 honesty rules. Every run here is planted: .test domains, documentation IPs
 (203.0.113.x, 198.51.100.x), nothing real, nothing sent."""
 
@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from x41 import changes, cli
+from s33k import changes, cli
 
 D = "diff.test"
 

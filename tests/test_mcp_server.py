@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from x41 import cli, jobs, mcp_server
+from s33k import cli, jobs, mcp_server
 
 JOB = "example.test/2026-11-16_180000"
 RECORD = {
@@ -41,7 +41,7 @@ def call(name, args):
 @pytest.fixture(autouse=True)
 def homes(tmp_path, monkeypatch):
     """runs/ and mønømi's scans folder both live in tmp_path."""
-    monkeypatch.setenv("X41_HOME", str(tmp_path / "x41"))
+    monkeypatch.setenv("S33K_HOME", str(tmp_path / "s33k"))
     scans = tmp_path / "monomi-scans"
     scans.mkdir()
     monkeypatch.setattr(mcp_server, "monomi_scans_dir", lambda: str(scans))
@@ -54,10 +54,10 @@ def homes(tmp_path, monkeypatch):
 
 
 def finished_vet(tmp_path, record=RECORD, job=JOB):
-    d = tmp_path / "x41" / "runs" / job
+    d = tmp_path / "s33k" / "runs" / job
     d.mkdir(parents=True)
     (d / "run.json").write_text(json.dumps(record))
-    (d / "report.md").write_text("# 0x41 vet: example.test\n\nthe whole report\n")
+    (d / "report.md").write_text("# s33k vet: example.test\n\nthe whole report\n")
     return d
 
 
@@ -234,8 +234,8 @@ def test_waiting_active_proofs_say_what_and_how(homes):
         {"id": "L2", "rule": "around_cdn", "reason": "no scope file given",
          "would_send": ["GET https://www.example.test/ (through the CDN)"]}]
     how = out["to_run_active_proofs"]
-    assert "prove_request" in how and "0x41 approve <id> --scope scope.txt" in how and "typed yes" in how
-    assert "0x41 vet example.test --scope scope.txt" in how
+    assert "prove_request" in how and "s33k approve <id> --scope scope.txt" in how and "typed yes" in how
+    assert "s33k vet example.test --scope scope.txt" in how
 
 
 def test_without_a_scope_it_says_why_there_is_no_request_list(homes):
@@ -259,7 +259,7 @@ def test_no_waiting_section_when_nothing_is_waiting(homes):
 def test_detail_full_adds_the_report(homes):
     finished_vet(homes)
     out = call("vet_status", {"job_id": JOB, "detail": "full"})
-    assert out["report_markdown"].startswith("# 0x41 vet: example.test")
+    assert out["report_markdown"].startswith("# s33k vet: example.test")
 
 
 def test_status_while_running(monkeypatch):
@@ -345,9 +345,9 @@ def test_explain_cves_with_nothing_valid(fake_kaidoku):
 
 # --- starting the server ----------------------------------------------------
 
-def test_0x41_mcp_prints_nothing_to_stdout(monkeypatch, capsys):
+def test_s33k_mcp_prints_nothing_to_stdout(monkeypatch, capsys):
     """Anything on stdout before the server starts would break the MCP
-    channel, so the banner `0x41 vet` prints must not appear here."""
+    channel, so the banner `s33k vet` prints must not appear here."""
     monkeypatch.setattr(mcp_server.mcp, "run", lambda: None)
     assert cli.main(["mcp"]) == 0
     got = capsys.readouterr()
@@ -359,7 +359,7 @@ def test_vet_keeps_what_waiting_active_proofs_would_send(tmp_path):
     """vet records would_send for active proofs that didn't run (for vet_status)."""
     from datetime import datetime
     from tests.test_vet import Fake
-    from x41 import vet as vet_mod
+    from s33k import vet as vet_mod
     vet_mod.vet("example.test", tools=Fake().tools(), out_root=str(tmp_path), now=datetime(2026, 11, 16, 1, 0, 0))
     rec = json.loads((tmp_path / "example.test" / "2026-11-16_010000" / "run.json").read_text())
     l2 = next(n for n in rec["not_proven"] if n["id"] == "L2")
@@ -413,7 +413,7 @@ def test_vet_status_without_anything_left_out_has_no_key(homes):
 # --- v0.10.0: bug bounty programs, by name ----------------------------------------
 
 def a_program(homes):
-    folder = homes / "x41" / "programs"
+    folder = homes / "s33k" / "programs"
     folder.mkdir(parents=True)
     (folder / "shop.txt").write_text("*.example.test\napi.example.test\n!old.example.test\n")
     return folder
@@ -437,7 +437,7 @@ def test_vet_start_refuses_an_unknown_or_pathlike_program_before_starting(homes,
     a_program(homes)
     with pytest.raises(mcp_server.ToolError, match="program"):
         asyncio.run(mcp_server.mcp.call_tool("vet_start", {"domain": "example.test", "program": bad}))
-    assert not (homes / "x41" / "runs").exists()   # nothing started
+    assert not (homes / "s33k" / "runs").exists()   # nothing started
 
 
 def test_list_programs_shows_names_and_counts(homes):
@@ -480,7 +480,7 @@ def test_vet_start_refuses_an_unknown_or_pathlike_bbot_scan_before_starting(home
     a_bbot_scan(homes, monkeypatch)
     with pytest.raises(mcp_server.ToolError, match="(?i)bbot"):
         asyncio.run(mcp_server.mcp.call_tool("vet_start", {"domain": "example.test", "bbot": bad}))
-    assert not (homes / "x41" / "runs").exists()   # nothing started
+    assert not (homes / "s33k" / "runs").exists()   # nothing started
 
 
 def test_a_bbot_scan_linked_outside_its_folder_is_refused(homes, monkeypatch):

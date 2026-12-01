@@ -1,11 +1,11 @@
 """
-Background vets, for the MCP server (`0x41 mcp`).
+Background vets, for the MCP server (`s33k mcp`).
 
 A vet takes minutes, but an MCP tool call has to answer in under ~60 s, and
 the MCP server's stdout is its line to the client (a stray print would break
 it). So a vet runs as its own process:
 
-    python -m x41 vet DOMAIN --no-active --run-dir runs/<domain>/<time>
+    python -m s33k vet DOMAIN --no-active --run-dir runs/<domain>/<time>
 
 with stdin closed (so no question can wait on it) and all its output going to
 vet.log in that folder. job.json, written next to it, says which process it
@@ -30,8 +30,8 @@ import subprocess
 import sys
 from datetime import datetime
 
-from x41 import home, report
-from x41.vet import clean_target, inside, slug
+from s33k import home, report
+from s33k.vet import clean_target, inside, slug
 
 JOB_FILE = "job.json"
 LOG_FILE = "vet.log"
@@ -73,7 +73,7 @@ def default_command(domain: str, run_dir: str, hosts_file: str | None, program: 
                     bbot: str | None = None) -> list:
     """The vet a job runs. Always --no-active: a vet started over MCP never
     sends anything to the target, with or without a program (v0.10.0)."""
-    cmd = [sys.executable, "-m", "x41", "vet", domain, "--no-active", "--run-dir", run_dir]
+    cmd = [sys.executable, "-m", "s33k", "vet", domain, "--no-active", "--run-dir", run_dir]
     if hosts_file:
         cmd += ["--hosts", hosts_file]
     if program:

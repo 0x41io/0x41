@@ -1,5 +1,5 @@
 """
-`0x41 vet` with fake tools: what runs, what never runs, and what the report
+`s33k vet` with fake tools: what runs, what never runs, and what the report
 says. The safety rules are tested here directly: without a scope file, with
 --no-active, without a terminal, or without a typed yes, nothing active runs.
 """
@@ -10,7 +10,7 @@ from datetime import datetime
 
 import pytest
 
-from x41 import report, vet as vet_mod
+from s33k import report, vet as vet_mod
 
 T = "2026-11-16T01:00:00+00:00"
 

@@ -1,11 +1,11 @@
 """
-The command line: `0x41 vet` is the command, and the old `run` name is gone
+The command line: `s33k vet` is the command, and the old `run` name is gone
 (a clean rename, so nobody ends up with two names for one thing).
 """
 
 import pytest
 
-from x41 import cli
+from s33k import cli
 
 
 def test_vet_is_the_command():

@@ -1,6 +1,6 @@
 """
-The key file (x41/keys.py): only OTX / NVD keys load, only from a file
-nobody else can read, never printed; `0x41 mcp keys` writes it from the
+The key file (s33k/keys.py): only OTX / NVD keys load, only from a file
+nobody else can read, never printed; `s33k mcp keys` writes it from the
 terminal's keys without showing them. Every test uses a temp file and a
 stand-in environment (a dict), so no real key or env var is touched.
 """
@@ -10,7 +10,7 @@ import stat
 
 import pytest
 
-from x41 import cli, keys, mcp_server
+from s33k import cli, keys, mcp_server
 
 OTX, NVD = "otx-secret-1234", "nvd-secret-5678"
 
@@ -69,7 +69,7 @@ def test_a_key_already_set_wins(keyfile):
 def test_no_file_is_fine_and_says_so(tmp_path):
     env = {}
     notes = keys.load(str(tmp_path / "missing.env"), env)
-    assert env == {} and "no key file" in notes[0] and "0x41 mcp keys" in notes[0]
+    assert env == {} and "no key file" in notes[0] and "s33k mcp keys" in notes[0]
 
 
 def test_bad_lines_are_noted_by_line_number_not_content(keyfile):
@@ -80,10 +80,10 @@ def test_bad_lines_are_noted_by_line_number_not_content(keyfile):
     assert "just-a-secret-string" not in "".join(notes)
 
 
-# --- 0x41 mcp keys ------------------------------------------------------------
+# --- s33k mcp keys ------------------------------------------------------------
 
 def test_write_from_env_writes_a_private_file_without_showing_values(tmp_path):
-    path = tmp_path / "cfg" / "0x41" / "keys.env"
+    path = tmp_path / "cfg" / "oslo33" / "keys.env"
     shown = []
     code = keys.write_from_env(str(path), {"OTX_API_KEY": OTX, "NVD_API_KEY": NVD, "ANTHROPIC_API_KEY": "sk"},
                                ask=lambda q: "y", out=shown.append)
@@ -180,3 +180,37 @@ def test_vet_in_a_terminal_gets_the_saved_nvd_key(keyfile, monkeypatch, capsys):
     assert seen["key"] == NVD
     out = capsys.readouterr().out
     assert "NVD_API_KEY" in out and NVD not in out
+
+
+# --- v0.13.0: the suite was renamed; the old key folder is named, never read --
+
+
+@pytest.fixture
+def old_file(tmp_path):
+    old = tmp_path / "0x41" / "keys.env"
+    old.parent.mkdir()
+    old.write_text(f"OTX_API_KEY={OTX}\n")
+    os.chmod(old, 0o600)
+    return str(old), str(tmp_path / "oslo33" / "keys.env")
+
+
+def test_old_file_left_behind_is_named_and_not_loaded(old_file):
+    old, new = old_file
+    env = {}
+    notes = keys.load(new, env, old=old)
+    assert env == {} and old in notes[0] and keys.MOVE_CMD in notes[0]
+    assert OTX not in "".join(notes)
+
+
+def test_a_terminal_vet_also_names_the_old_file(old_file):
+    old, new = old_file
+    env = {}
+    notes = keys.load_for_vet(new, env, old=old)
+    assert env == {} and keys.MOVE_CMD in notes[0]
+
+
+def test_new_file_wins_over_an_old_one(old_file, keyfile):
+    old, _ = old_file
+    env = {}
+    keys.load(keyfile(f"NVD_API_KEY={NVD}\n"), env, old=old)
+    assert env == {"NVD_API_KEY": NVD}

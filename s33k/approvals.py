@@ -4,7 +4,7 @@ person's typed yes in a real terminal (issue #2).
 
     request()  (MCP, prove_request)  a pending approval for a finished vet's
                                       waiting active leads; sends nothing
-    approve()  (terminal, `0x41 approve RID --scope FILE`)  shows akashi's
+    approve()  (terminal, `s33k approve RID --scope FILE`)  shows akashi's
                                       plan with every request, asks for a
                                       typed yes, locks it all in
     claim()    (MCP, prove_run)       every check again, then marks it used
@@ -17,10 +17,10 @@ can supply a scope file, a research file or a yes; claim() takes only the
 approval id.
 
 Since v0.6.0 the record keeping, the typed yes and the single-use claim are
-mønømi's approvals core (monomi.approvalcore), the one every 0x41 approval
+mønømi's approvals core (monomi.approvalcore), the one every OSLO33 approval
 gate shares. "Used" is a <rid>.used file only one process can create, so
-two `0x41 mcp` servers can never both run the same approval. This module
-keeps what is 0x41's own: building a request from a vet's waiting leads,
+two `s33k mcp` servers can never both run the same approval. This module
+keeps what is s33k's own: building a request from a vet's waiting leads,
 showing akashi's plan, and checking on claim that the plan still matches.
 
 Each approval is one JSON file, runs/<domain>/<time>/approvals/<rid>.json,
@@ -39,15 +39,15 @@ from monomi import scope as scope_mod
 from monomi.approvalcore import (APPROVAL_TTL, RID, ApprovalError, Store, local_hm,
                                  now_utc, typed_yes)
 
-from x41 import jobs
+from s33k import jobs
 
 
 def _cmd(rid: str) -> str:
-    return f"`0x41 approve {rid} --scope FILE`"
+    return f"`s33k approve {rid} --scope FILE`"
 
 
 def _store(run_dir: str) -> Store:
-    return Store(os.path.join(run_dir, "approvals"), "0x41", _cmd)
+    return Store(os.path.join(run_dir, "approvals"), "s33k", _cmd)
 
 
 def find(rid: str, root: str | None = None) -> str:
@@ -90,7 +90,7 @@ def request(job_id: str, lead_ids: list | None = None, *, root: str | None = Non
     data = _store(run_dir).create({"job_id": job_id, "domain": rec.get("domain"), "lead_ids": wanted}, now)
     return {"rid": data["rid"], "job_id": job_id, "lead_ids": wanted, "status": "pending",
             "expires": data["expires"],
-            "ask_the_person_to_run": f"0x41 approve {data['rid']} --scope scope.txt"}
+            "ask_the_person_to_run": f"s33k approve {data['rid']} --scope scope.txt"}
 
 
 # --- 2. the approval (terminal) -----------------------------------------------
@@ -122,7 +122,7 @@ def show_plan(steps: list, out) -> None:
 
 def approve(rid: str, scope_path: str, research_path: str | None = None, *, root: str | None = None,
             now=None, plan=None, ask=input, interactive=None, out=print) -> int:
-    """`0x41 approve RID --scope FILE`: show akashi's plan with every request,
+    """`s33k approve RID --scope FILE`: show akashi's plan with every request,
     ask for a typed yes, then lock the approval to exactly that."""
     now = now or now_utc()
     run_dir, store = _locate(rid, root)
@@ -174,13 +174,13 @@ def claim(rid: str, *, root: str | None = None, now=None, plan=None) -> dict:
     scan = os.path.join(run_dir, "scan.json")
 
     def check(data):
-        """0x41's last look: the pinned files, then akashi's plan as it is now."""
+        """s33k's last look: the pinned files, then akashi's plan as it is now."""
         _, problem = scope_mod.check_pinned(data["scope"]["path"], data["scope"]["sha256"], fix=_cmd(rid))
         if problem:
             return f"scope file: {problem}"
         if data.get("research"):
             _, problem = research_mod.check_pinned(data["research"]["path"], data["research"]["sha256"],
-                                                   fix=f"`0x41 approve {rid} --scope FILE --research FILE`")
+                                                   fix=f"`s33k approve {rid} --scope FILE --research FILE`")
             if problem:
                 return f"research file: {problem}"
         p = (plan or default_plan)(scan, data["scope"]["path"])

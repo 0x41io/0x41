@@ -1,16 +1,16 @@
 """
 App-logic checks Claude asks for, approved by a person in a terminal
-(milestone 2: akashi v0.3.1's app checks, run through 0x41).
+(milestone 2: akashi v0.3.1's app checks, run through s33k).
 
     request()  (MCP, app_request)   a pending approval for one case file, by
                                     name, verify or recheck; sends nothing
-    approve()  (terminal, `0x41 approve RID --scope FILE --creds FILE`)
+    approve()  (terminal, `s33k approve RID --scope FILE --creds FILE`)
                                     shows akashi's plan (every request),
                                     asks for a typed yes, pins it all
     claim()    (MCP, app_run)       every check again, then marks it used
                                     BEFORE anything is sent
 
-Claude can only NAME a case: case files live in 0x41's cases/ folder, which
+Claude can only NAME a case: case files live in s33k's cases/ folder, which
 the person controls (cases/<name>.toml), so an agent can't point a check at
 a new target. Scope, credentials, a research header and the yes come only
 from the person, in the terminal. The approval pins the case file, the scope
@@ -18,7 +18,7 @@ file and the creds file (sha256) and the exact requests shown; any change
 before the run means refuse, and nothing is sent.
 
 Records, the typed yes and the single-use claim are mønømi's approvals core
-(monomi.approvalcore), shared by every 0x41 approval gate. Approvals live in
+(monomi.approvalcore), shared by every OSLO33 approval gate. Approvals live in
 app-approvals/<rid>.json; each run's result in app-runs/<rid>/.
 """
 
@@ -31,7 +31,7 @@ from monomi import scope as scope_mod
 from monomi.approvalcore import (APPROVAL_TTL, ApprovalError, Store, local_hm,  # noqa: F401
                                  now_utc, typed_yes)
 
-from x41 import home
+from s33k import home
 
 KINDS = ("verify", "recheck")
 CASE_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
@@ -46,11 +46,11 @@ def runs_dir(rid: str) -> str:
 
 
 def _cmd(rid: str) -> str:
-    return f"`0x41 approve {rid} --scope FILE --creds FILE`"
+    return f"`s33k approve {rid} --scope FILE --creds FILE`"
 
 
 def _store() -> Store:
-    return Store(home.data_dir("app-approvals"), "0x41", _cmd)
+    return Store(home.data_dir("app-approvals"), "s33k", _cmd)
 
 
 def _sha256(path: str) -> str:
@@ -110,13 +110,13 @@ def request(name: str, kind: str = "verify", *, now=None, plan=None) -> dict:
     rec = _store().create({"case": name, "kind": kind, "target": p["target"]}, now, kind=kind)
     return {"rid": rec["rid"], "case": name, "kind": kind, "target": p["target"], "status": "pending",
             "expires": rec["expires"],
-            "ask_the_person_to_run": f"0x41 approve {rec['rid']} --scope scope.txt --creds creds.json"}
+            "ask_the_person_to_run": f"s33k approve {rec['rid']} --scope scope.txt --creds creds.json"}
 
 
 # --- 2. the approval (terminal) ---------------------------------------------------
 
 def is_app(rid: str) -> bool:
-    """True if this id is an app-check approval (so `0x41 approve` knows which
+    """True if this id is an app-check approval (so `s33k approve` knows which
     kind to show). A malformed id is never one."""
     try:
         return _store().exists(rid)
@@ -137,7 +137,7 @@ def _check_creds(creds_path: str, case_file: str) -> None:
 
 def approve(rid: str, scope_path: str, creds_path: str | None, research_path: str | None = None, *,
             now=None, plan=None, ask=input, interactive=None, out=print) -> int:
-    """`0x41 approve RID --scope FILE --creds FILE` for an app check: show
+    """`s33k approve RID --scope FILE --creds FILE` for an app check: show
     akashi's plan with every request, ask for a typed yes, pin it all."""
     now = now or now_utc()
     store = _store()
@@ -192,7 +192,7 @@ def claim(rid: str, *, now=None, plan=None) -> dict:
     store = _store()
 
     def check(data):
-        """0x41's last look: every pinned file unchanged, then the plan rebuilt
+        """s33k's last look: every pinned file unchanged, then the plan rebuilt
         from them must be exactly what the person approved, still in scope."""
         case_file = data["case_file"]["path"]
         if not os.path.isfile(case_file) or _sha256(case_file) != data["case_file"]["sha256"]:
@@ -204,7 +204,7 @@ def claim(rid: str, *, now=None, plan=None) -> dict:
         if not os.path.isfile(creds) or _sha256(creds) != data["creds"]["sha256"]:
             return "the creds file changed since it was approved: nothing runs (approve again)"
         if data.get("research"):
-            fix = f"`0x41 approve {rid} --scope FILE --creds FILE --research FILE`"
+            fix = f"`s33k approve {rid} --scope FILE --creds FILE --research FILE`"
             _, problem = research_mod.check_pinned(data["research"]["path"], data["research"]["sha256"], fix=fix)
             if problem:
                 return f"research file: {problem}"

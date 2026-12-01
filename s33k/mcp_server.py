@@ -1,12 +1,12 @@
 """
-The 0x41 MCP server: lets an AI agent (Claude) run the suite's whole chain,
+The s33k MCP server: lets an AI agent (Claude) run the suite's whole chain,
 mønømi finds · akashi proves · kaidoku explains, not just mønømi's separate
 checks (mønømi keeps its own MCP server for those).
 
-Run it with:  0x41 mcp
+Run it with:  s33k mcp
 It talks over stdin/stdout, so nothing may ever be printed to stdout here:
 startup notes go to stderr, and vets run as their own processes with their
-output in a log file (x41/jobs.py).
+output in a log file (s33k/jobs.py).
 
 Six tools:
     vet_start      start a passive vet in the background, get a job id back
@@ -20,7 +20,7 @@ What it never does:
 - Active proofs without a person. No tool takes a scope file, a research
   file or a yes, and every vet runs with --no-active. An active proof runs
   only through prove_run, after the person typed yes in a real terminal
-  (`0x41 approve`, x41/approvals.py), for exactly what they were shown.
+  (`s33k approve`, s33k/approvals.py), for exactly what they were shown.
 - AI briefings. In a chat, the agent is already the explainer; kaidoku runs
   with ai=False here, so nothing bills the Anthropic API key twice.
 - Read files outside its own folders: job ids only reach runs/, and
@@ -38,10 +38,10 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from x41 import __version__, approvals, jobs, programs
+from s33k import __version__, approvals, jobs, programs
 
-# The server itself. "0x41" is the name agents will see.
-mcp = MCPServer("0x41")
+# The server itself. "s33k" is the name agents will see.
+mcp = MCPServer("s33k")
 
 LIST_CAP = 20          # most items in any list in a summary; the full data is in the run folder
 EVIDENCE_CAP = 5       # proof lines per finding in a summary
@@ -106,7 +106,7 @@ def bbot_scan_path(name: str) -> str:
     openWorldHint=True))
 def vet_start(domain: str, hosts_file: str | None = None, program: str | None = None,
               bbot: str | None = None) -> dict:
-    """Start a 0x41 vet of a domain in the background and return a job id at
+    """Start a s33k vet of a domain in the background and return a job id at
     once: mønømi scans it (passive: certificate logs, DNS, email records,
     Shodan's existing data), akashi proves the leads it can with DNS and
     registry lookups, kaidoku explains each finding, and a report is saved.
@@ -122,7 +122,7 @@ def vet_start(domain: str, hosts_file: str | None = None, program: str | None = 
     scope doesn't allow are set aside with the reason instead of becoming
     leads, and its exact in-scope hosts are checked too. bbot: optional NAME
     of a BBOT scan the person ran (bbot ... -om json -n NAME), never a path:
-    its in-scope hostnames are one more source for mønømi (v0.11.0; 0x41
+    its in-scope hostnames are one more source for mønømi (v0.11.0; s33k
     never runs BBOT)."""
     real = hosts_file_path(hosts_file) if hosts_file else None
     bbot_real = bbot_scan_path(bbot) if bbot is not None else None
@@ -144,7 +144,7 @@ def vet_start(domain: str, hosts_file: str | None = None, program: str | None = 
 
 @mcp.tool(annotations=ToolAnnotations(title="List bug bounty programs", readOnlyHint=True, openWorldHint=False))
 def list_programs() -> dict:
-    """The bug bounty programs the person has set up: scope files in 0x41's
+    """The bug bounty programs the person has set up: scope files in s33k's
     programs/ folder (programs/<name>.txt, mønømi's scope format). Pass a
     program's name to vet_start to scope a vet to it. Only the person adds
     or edits programs; this lists them, with their rule counts. Reads files only."""
@@ -237,7 +237,7 @@ def vet_summary(st: dict) -> dict:
     """A finished vet, summary first: the tally, every finding with its proof,
     fix and owner, and everything not proven (with the reason), so nothing is
     dropped silently. The full record stays in run.json."""
-    from x41 import report
+    from s33k import report
     rec = st.get("record") or {}
     leads = rec.get("leads") or []
     not_proven = rec.get("not_proven") or []
@@ -286,9 +286,9 @@ def vet_summary(st: dict) -> dict:
         out["active_proofs_waiting"] = [_waiting(n) for n in waiting]
         out["to_run_active_proofs"] = (
             "Call prove_request with this job_id; the person approves it in a terminal with "
-            "`0x41 approve <id> --scope scope.txt` (every request is shown, nothing runs without a "
+            "`s33k approve <id> --scope scope.txt` (every request is shown, nothing runs without a "
             "typed yes); then call prove_run with the id. Or the person runs "
-            f"`0x41 vet {st['domain']} --scope scope.txt` in a terminal themselves.")
+            f"`s33k vet {st['domain']} --scope scope.txt` in a terminal themselves.")
     cves = rec.get("cves") or {}
     if cves.get("results") or cves.get("missing"):
         results = cves.get("results") or []
@@ -398,7 +398,7 @@ def prove_request(job_id: str, lead_ids: list[str] | None = None) -> dict:
     """Ask the person to approve a finished vet's waiting active proofs (see
     active_proofs_waiting in vet_status). Sends nothing. Returns an approval
     id and the command the person runs in their own terminal:
-    `0x41 approve <id> --scope scope.txt`. That shows them every request
+    `s33k approve <id> --scope scope.txt`. That shows them every request
     and needs their typed yes; then call prove_run with the id. Tell the
     person what you're asking for and why. You can't approve it yourself.
     lead_ids: optional, a subset of the waiting ones (default: all).
@@ -417,7 +417,7 @@ def prove_request(job_id: str, lead_ids: list[str] | None = None) -> dict:
     openWorldHint=True))
 def prove_run(rid: str) -> dict:
     """ACTIVE: sends requests to the target's own servers. Runs the active
-    proofs the person approved in a terminal (`0x41 approve`), once: only
+    proofs the person approved in a terminal (`s33k approve`), once: only
     the leads and exact requests they were shown, inside their scope file,
     within 15 minutes of approving. Refused if not approved yet, expired,
     already used, or if the scope file or akashi's plan changed since.
@@ -425,7 +425,7 @@ def prove_run(rid: str) -> dict:
     in akashi's active.log, marked with this approval id."""
     from akashi import api as akashi_api
     from kaidoku import api as kaidoku_api
-    from x41 import vet as vet_mod
+    from s33k import vet as vet_mod
     try:
         job = approvals.claim(rid)  # every check, then marked used before anything is sent
     except (approvals.ApprovalError, jobs.JobError) as e:
@@ -454,10 +454,10 @@ def prove_run(rid: str) -> dict:
 
 @mcp.tool(annotations=ToolAnnotations(title="List app-check cases", readOnlyHint=True, openWorldHint=False))
 def list_cases() -> dict:
-    """The app-logic cases the person has set up (files in 0x41's cases/
+    """The app-logic cases the person has set up (files in s33k's cases/
     folder): each case name with its host, resource and the two test accounts
     it compares. Reads files only. Pass a case name to app_request."""
-    from x41 import app_approvals
+    from s33k import app_approvals
     return {"cases": app_approvals.list_cases(), "folder": app_approvals.cases_dir(), "note": UNTRUSTED}
 
 
@@ -472,11 +472,11 @@ def app_request(case: str, kind: str = "verify") -> dict:
     list_cases (you can't supply a file, a target or credentials). kind:
     "verify" proves it; "recheck" re-runs a confirmed one after its fix.
     Sends nothing. Returns an approval id and the command the person runs in
-    their own terminal: `0x41 approve <id> --scope scope.txt --creds FILE`.
+    their own terminal: `s33k approve <id> --scope scope.txt --creds FILE`.
     That shows them every request and needs their typed yes; then call
     app_run with the id. Tell the person what you're asking for and why.
     An unapproved request expires after 1 hour."""
-    from x41 import app_approvals
+    from s33k import app_approvals
     try:
         return app_approvals.request(case, kind)
     except app_approvals.ApprovalError as e:
@@ -500,8 +500,8 @@ def app_run(rid: str) -> dict:
     akashi keeps only a fingerprint of the response, never the data."""
     from akashi import api as akashi_api
     from kaidoku import api as kaidoku_api
-    from x41 import app_approvals
-    from x41 import vet as vet_mod
+    from s33k import app_approvals
+    from s33k import vet as vet_mod
     try:
         job = app_approvals.claim(rid)  # every check, then marked used before anything is sent
     except app_approvals.ApprovalError as e:
@@ -534,13 +534,13 @@ def app_run(rid: str) -> dict:
 
 
 def main(argv=None) -> None:
-    argparse.ArgumentParser(prog="0x41 mcp", description="0x41 MCP server (talks over stdin/stdout)").parse_args(argv)
+    argparse.ArgumentParser(prog="s33k mcp", description="s33k MCP server (talks over stdin/stdout)").parse_args(argv)
     # stderr, never stdout: stdout carries the MCP messages
-    print(f"0x41 MCP server {__version__}: passive, active proofs only after a terminal approval, "
+    print(f"s33k MCP server {__version__}: passive, active proofs only after a terminal approval, "
           "no AI briefings", file=sys.stderr)
-    # API keys from ~/.config/0x41/keys.env into this process's environment, so
+    # API keys from ~/.config/oslo33/keys.env into this process's environment, so
     # every vet it starts (and explain_cves) gets them. Names only, never values.
-    from x41 import keys
+    from s33k import keys
     for line in keys.load():
-        print(f"0x41 MCP server: {line}", file=sys.stderr)
+        print(f"s33k MCP server: {line}", file=sys.stderr)
     mcp.run()

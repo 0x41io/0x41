@@ -1,9 +1,9 @@
-# [0x41]
+# [s33k]
 
-**One command for the 0x41 suite: [mønømi](https://github.com/0x41io/monomi) finds · [akashi](https://github.com/0x41io/akashi) proves · [kaidoku](https://github.com/0x41io/kaidoku) explains.**
+**One command for the OSLO33 suite: [mønømi](https://github.com/OSLO-33/monomi) finds · [akashi](https://github.com/OSLO-33/akashi) proves · [kaidoku](https://github.com/OSLO-33/kaidoku) explains.**
 
 ```bash
-0x41 vet example.com --scope scope.txt
+s33k vet example.com --scope scope.txt
 ```
 
 ```
@@ -24,7 +24,7 @@ Report: runs/example.com/2026-11-16_183000/report.md
         2 confirmed · 0 unclear
 ```
 
-## What `0x41 vet` does
+## What `s33k vet` does
 
 1. **mønømi scans** the domain with its passive checks only: certificate logs, DNS, email records, and Shodan's existing port/CVE data. Nothing is sent to the target.
 2. **akashi proves the passive leads** (takeovers, email spoofing, and since v0.10.6 broken DNS delegations) with fresh DNS and registry lookups. These run automatically and send nothing to the target's web servers. A broken delegation's proof also asks one of the parent zone's nameservers one DNS question (which nameservers the zone is delegated to), and its evidence names the server asked.
@@ -69,59 +69,77 @@ v0.12.2 pins akashi v0.9.0 (mønømi stays v1.32.2), bringing three akashi relea
 
 v0.12.1 pins mønømi v1.32.2 and akashi v0.7.5. Vets find more of the target's own hosts: parent names, forward-confirmed reverse DNS (including the domain's SPF addresses), and three more sources (subdomain.center, HackerTarget, AnubisDB), so coverage counts 7 sources. subdomain.center without a key sends a random sample on big domains every time; mønømi marks it `sampled`, and coverage lists it under its own line ("gave a sample by design: not counted as a gap") instead of calling every big vet partial. A real cut (a source failed, was behind or stopped short) still makes a whole-domain vet partial.
 
+v0.13.0: **0x41 is now s33k**, part of the OSLO33 suite (code name 0x33). The command is `s33k` (`s33k vet`, `s33k approve`, `s33k mcp`, `s33k diff`; no `0x41` alias), the Python package `s33k`, the repo github.com/OSLO-33/s33k (old links redirect). The key file moved to `~/.config/oslo33/keys.env`, the data variable is `S33K_HOME` and a plain install keeps its runs in `~/.s33k`. The old file and variable are never read: if only they exist, the vet and the MCP server say so with the fix. The MCP server is named `s33k`, and `s33k mcp setup` removes the old "0x41" entry it made (only one that starts `-m x41`). Pins mønømi v1.33.0, akashi v0.10.0 and kaidoku v0.11.0 (the same rename in each). Findings, proofs, reports and every MCP tool work the same. Upgrading from 0x41: see Install.
+
 ## Install
 
 Requires Python 3.14 (mønømi needs it).
 
 ```bash
-git clone https://github.com/0x41io/0x41.git
-cd 0x41
+git clone https://github.com/OSLO-33/s33k.git
+cd s33k
 python3 -m venv venv
 source venv/bin/activate
 pip install -e .
 ```
 
-`pip install -e .` installs the `0x41` command and the three tools at release tags that are tested together (see `pyproject.toml`). Exact tags, not loose version ranges: the tools aren't on PyPI, and a bare package name could pull a stranger's package.
+`pip install -e .` installs the `s33k` command and the three tools at release tags that are tested together (see `pyproject.toml`). Exact tags, not loose version ranges: the tools aren't on PyPI, and a bare package name could pull a stranger's package.
 
-After a pin bump, `pip install -e .` can leave an older tool installed. `0x41 vet`, `0x41 approve` and `0x41 mcp` check this first: if a tool is older than its pin they don't start, and they print the one command that fixes it (for the MCP server, in the Claude app's log for it). A newer tool only gets a one-line note.
+After a pin bump, `pip install -e .` can leave an older tool installed. `s33k vet`, `s33k approve` and `s33k mcp` check this first: if a tool is older than its pin they don't start, and they print the one command that fixes it (for the MCP server, in the Claude app's log for it). A newer tool only gets a one-line note.
+
+### Upgrading from 0x41 (before v0.13.0)
+
+The package changed its name, so pip won't replace the old one by itself. In your clone (the folder name doesn't matter):
+
+```bash
+git remote set-url origin https://github.com/OSLO-33/s33k.git
+git pull
+source venv/bin/activate
+pip uninstall -y 0x41        # the old package and its `0x41` command
+pip install -e .             # s33k and the pinned tools
+mv ~/.config/0x41 ~/.config/oslo33   # if you haven't moved it for mønømi v1.33.0 yet
+s33k mcp setup               # swaps the old "0x41" entry for "s33k" in the Claude app
+```
+
+If you set `X41_HOME`, rename it to `S33K_HOME` in `~/.bashrc` (s33k says so if you forget).
 
 ## Use
 
 ```bash
-0x41 vet example.com                          # scan, passive proofs, explain
-0x41 vet example.com --scope scope.txt        # plus active proofs, after your yes
-0x41 vet example.com --scope scope.txt --ai   # plus AI briefings (needs ANTHROPIC_API_KEY)
-0x41 vet example.com --no-active              # never run active proofs
-0x41 vet example.com --no-cves                # skip the CVE lookups
-0x41 vet example.com --hosts lab-hosts.txt    # also check hostnames you already know
-0x41 vet example.com --bbot ~/.bbot/scans/NAME/output.json   # plus a BBOT scan's hostnames (v0.11.0)
+s33k vet example.com                          # scan, passive proofs, explain
+s33k vet example.com --scope scope.txt        # plus active proofs, after your yes
+s33k vet example.com --scope scope.txt --ai   # plus AI briefings (needs ANTHROPIC_API_KEY)
+s33k vet example.com --no-active              # never run active proofs
+s33k vet example.com --no-cves                # skip the CVE lookups
+s33k vet example.com --hosts lab-hosts.txt    # also check hostnames you already know
+s33k vet example.com --bbot ~/.bbot/scans/NAME/output.json   # plus a BBOT scan's hostnames (v0.11.0)
 ```
 
-The scope file uses mønømi's format (in/out lines, as on a bug bounty program's page). Without an NVD API key, CVE lookups are spaced out (about 5 every 30 seconds); with `NVD_API_KEY` it's about 50, roughly 10x faster (`0x41 mcp keys` saves it once for every vet, terminal or Claude, since v0.11.1).
+The scope file uses mønømi's format (in/out lines, as on a bug bounty program's page). Without an NVD API key, CVE lookups are spaced out (about 5 every 30 seconds); with `NVD_API_KEY` it's about 50, roughly 10x faster (`s33k mcp keys` saves it once for every vet, terminal or Claude, since v0.11.1).
 
-**Where runs go:** `runs/<domain>/<time>/` in the clone (`scan.json`, `verdicts.jsonl`, `run.json`, `report.md`). A plain install uses `~/.0x41`; `X41_HOME` overrides both. Every verdict also goes into akashi's proof history, so `akashi recheck` works after you fix something.
+**Where runs go:** `runs/<domain>/<time>/` in the clone (`scan.json`, `verdicts.jsonl`, `run.json`, `report.md`). A plain install uses `~/.s33k`; `S33K_HOME` overrides both. Every verdict also goes into akashi's proof history, so `akashi recheck` works after you fix something.
 
-## What changed? `0x41 diff`
+## What changed? `s33k diff`
 
 ```bash
-0x41 diff example.com                          # its last two finished runs
-0x41 diff runs/example.com/A runs/example.com/B  # two runs you pick
-0x41 diff example.com --json                   # as data
-0x41 diff example.com --exit-code              # exit 1 if anything important changed
+s33k diff example.com                          # its last two finished runs
+s33k diff runs/example.com/A runs/example.com/B  # two runs you pick
+s33k diff example.com --json                   # as data
+s33k diff example.com --exit-code              # exit 1 if anything important changed
 ```
 
 Read-only: it compares two saved vets and contacts nothing. **Important:** new hosts (or known names that start resolving), new open ports or CVEs on the target's own servers (not CDN edge), new leads and attack paths, a lead akashi now confirms, a confirmed lead now fixed (or open again), weaker email posture. **Info:** new hosts outside the scope file (don't touch), hosts that stopped existing in DNS, stronger email posture, wildcard changes, leads mønømi stopped flagging.
 
 It stays honest: leads are matched by what they're about, never their P1/L2 number; a host only counts as new if a source that found it was complete in the older run too; a source that failed is listed under "Couldn't tell", never as a change; and only akashi can call something fixed.
 
-0x41 is open source. A hosted, paid continuous-monitoring service will reuse this same change engine; that service isn't part of this repo.
+s33k is open source. A hosted, paid continuous-monitoring service will reuse this same change engine; that service isn't part of this repo.
 
 ## Use it from Claude (MCP)
 
-`0x41 mcp` is an MCP server, so an AI agent like Claude can run the whole chain: mønømi finds, akashi proves, kaidoku explains. (mønømi's own MCP server stays the place for its separate checks.)
+`s33k mcp` is an MCP server, so an AI agent like Claude can run the whole chain: mønømi finds, akashi proves, kaidoku explains. (mønømi's own MCP server stays the place for its separate checks.)
 
 ```bash
-0x41 mcp setup        # adds "0x41" to the Claude desktop app's config (shows the change, asks first)
+s33k mcp setup        # adds "s33k" to the Claude desktop app's config (shows the change, asks first)
 ```
 
 Then fully quit and reopen the Claude app. The tools:
@@ -145,25 +163,25 @@ Active proofs (they send requests to the target's own servers) never run on Clau
 1. Claude calls `prove_request` and gives you an approval id. Nothing is sent.
 2. **You** run, in your own terminal:
    ```bash
-   0x41 approve k7m2-x9pq --scope scope.txt
+   s33k approve k7m2-x9pq --scope scope.txt
    ```
    It shows every lead and every exact request it would send (and anything blocked or out of scope), then waits for you to type `yes`. It refuses if stdin isn't a real terminal.
 3. Claude calls `prove_run` with the id. It runs only what you were shown.
 
-An approval covers one vet, the leads listed, the exact requests shown, and the scope file (and research header file) **as they were when you approved** (sha256). It's good for **one run, within 15 minutes**, even with more than one `0x41 mcp` server running (the first to claim it wins, the rest refuse); an unanswered request expires after an hour. If anything differs (the scope file was edited, akashi's plan changed, it was already used, it expired), `prove_run` refuses and nothing is sent. Every event, refusals included, is kept in `runs/<domain>/<time>/approvals/<id>.json` (times in UTC), and every request akashi sends is in its `scans/active.log` with `"via": "mcp"` and the approval id.
+An approval covers one vet, the leads listed, the exact requests shown, and the scope file (and research header file) **as they were when you approved** (sha256). It's good for **one run, within 15 minutes**, even with more than one `s33k mcp` server running (the first to claim it wins, the rest refuse); an unanswered request expires after an hour. If anything differs (the scope file was edited, akashi's plan changed, it was already used, it expired), `prove_run` refuses and nothing is sent. Every event, refusals included, is kept in `runs/<domain>/<time>/approvals/<id>.json` (times in UTC), and every request akashi sends is in its `scans/active.log` with `"via": "mcp"` and the approval id.
 
 **The limit:** this stops an agent that only has MCP tools. An agent that can also run shell commands on your machine could fake a terminal, the same limit as mønømi's own approvals: anything that can run commands as you can approve as you. Don't leave an agent with both unattended.
 
-The approvals use mønømi's approvals core (`monomi.approvalcore`), the same code that gates mønømi's own active checks, so every 0x41 approval gate shares one tested copy.
+The approvals use mønømi's approvals core (`monomi.approvalcore`), the same code that gates mønømi's own active checks, so every OSLO33 approval gate shares one tested copy.
 
 ### App checks from Claude (since v0.7)
 
-akashi's app-logic checks (since akashi v0.3: can one of your own test accounts read another's resource?) run the same way. You write the case files yourself, into 0x41's `cases/` folder (`cases/notes-idor.toml`, the format akashi's `app` commands use). Claude can only **name** a case: it can't supply a file, a target or credentials.
+akashi's app-logic checks (since akashi v0.3: can one of your own test accounts read another's resource?) run the same way. You write the case files yourself, into s33k's `cases/` folder (`cases/notes-idor.toml`, the format akashi's `app` commands use). Claude can only **name** a case: it can't supply a file, a target or credentials.
 
 1. Claude calls `app_request` with a case name (and `kind="recheck"` after a fix). Nothing is sent.
 2. **You** run, in your own terminal:
    ```bash
-   0x41 approve k7m2-x9pq --scope scope.txt --creds ~/.config/0x41/akashi-creds.json
+   s33k approve k7m2-x9pq --scope scope.txt --creds ~/.config/oslo33/akashi-creds.json
    ```
    It shows every request the check would send and waits for your typed `yes`. The creds file is refused unless only you can read it (`chmod 600`), and passwords are never shown or returned.
 3. Claude calls `app_run` with the id: akashi's verdict with kaidoku's explanation, and for a recheck, fixed / still open / unclear.
@@ -178,15 +196,15 @@ What it never does:
 - **AI briefings.** In a chat, Claude is already the explainer, so kaidoku runs without them here (nothing is billed to your Anthropic API key).
 - **Read other files.** Job ids only reach folders inside `runs/`, and `hosts_file` must be a `.txt` inside mønømi's scans folder.
 
-One vet runs at a time. A vet keeps going if the Claude app closes, and `vet_status` picks it up later. Setup copies `X41_HOME`, `MONOMI_HOME`, `AKASHI_HOME` and `KAIDOKU_HOME` (if set) into the entry, because the Claude app doesn't read your shell's startup files; API keys are never written there.
+One vet runs at a time. A vet keeps going if the Claude app closes, and `vet_status` picks it up later. Setup copies `S33K_HOME`, `MONOMI_HOME`, `AKASHI_HOME` and `KAIDOKU_HOME` (if set) into the entry, because the Claude app doesn't read your shell's startup files; API keys are never written there.
 
 **API keys for vets started from Claude.** For the same reason, keys in your `~/.bashrc` don't reach them (mønømi's OTX source then falls back to its saved copy). Save them once:
 
 ```bash
-0x41 mcp keys        # copies OTX_API_KEY / NVD_API_KEY from this terminal (shows names, never values; asks first)
+s33k mcp keys        # copies OTX_API_KEY / NVD_API_KEY from this terminal (shows names, never values; asks first)
 ```
 
-That writes `~/.config/0x41/keys.env`, readable only by you (permissions 600). The server loads it at startup and every vet it starts inherits the keys. Only `OTX_API_KEY` and `NVD_API_KEY` are loaded (nothing over MCP uses AI briefings, so `ANTHROPIC_API_KEY` stays out); a file others can read, or a link, is refused; values are never printed or logged; a key already set in the environment wins. Restart the Claude app after changing it.
+That writes `~/.config/oslo33/keys.env`, readable only by you (permissions 600). The server loads it at startup and every vet it starts inherits the keys. Only `OTX_API_KEY` and `NVD_API_KEY` are loaded (nothing over MCP uses AI briefings, so `ANTHROPIC_API_KEY` stays out); a file others can read, or a link, is refused; values are never printed or logged; a key already set in the environment wins. Restart the Claude app after changing it.
 
 ## Guardrails
 
@@ -195,7 +213,7 @@ That writes `~/.config/0x41/keys.env`, readable only by you (permissions 600). T
 - Every active request is shown before it's sent, and nothing active runs without a typed `yes` at a real terminal. There is no flag that skips the question.
 - Text from the target (hostnames, headlines, evidence) is made harmless before it goes into the report.
 - The run folder name comes from the domain with only safe characters, so a domain can't choose where files are written.
-- Over MCP: active proofs only after your typed `yes` in a terminal (`0x41 approve`), once, for exactly what you were shown; no tool can take a scope file; text from the target is marked as data, never instructions.
+- Over MCP: active proofs only after your typed `yes` in a terminal (`s33k approve`), once, for exactly what you were shown; no tool can take a scope file; text from the target is marked as data, never instructions.
 
 ## Development
 
@@ -208,10 +226,10 @@ The tests stand fakes in for the tools (so the safety rules are tested directly)
 
 ## Licensing
 
-Copyright (c) 2026 0x41.
+Copyright (c) 2026 OSLO33.
 
-From v0.10.5 on, 0x41 is licensed under the **GNU Affero General Public License v3.0 only** (AGPL-3.0-only); see [LICENSE](LICENSE). Versions before v0.10.5 were released under the MIT License and stay under it.
+From v0.10.5 on, s33k (named 0x41 before v0.13.0) is licensed under the **GNU Affero General Public License v3.0 only** (AGPL-3.0-only); see [LICENSE](LICENSE). Versions before v0.10.5 were released under the MIT License and stay under it.
 
 In short: you can use, study, change and share it. If you share a changed version, or run one as a network service other people use, you must make its source available to them under the same license. This is a summary; the LICENSE text is what counts.
 
-Outside contributions need a contributor license agreement (CLA), so 0x41 can keep licensing the project as a whole. Open an issue and ask before sending a pull request.
+Outside contributions need a contributor license agreement (CLA), so OSLO33 can keep licensing the project as a whole. Open an issue and ask before sending a pull request.

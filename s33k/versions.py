@@ -1,18 +1,18 @@
 """
-Check that the installed mønømi, akashi and kaidoku match what this 0x41 pins.
+Check that the installed mønømi, akashi and kaidoku match what this s33k pins.
 
-0x41 pins each tool to an exact git tag in pyproject.toml. `pip install -e .`
+s33k pins each tool to an exact git tag in pyproject.toml. `pip install -e .`
 doesn't always upgrade a git package that's already installed, so after a pin
-bump the venv can quietly keep an old version. Then 0x41 crashes on its first
+bump the venv can quietly keep an old version. Then s33k crashes on its first
 import of something new, and the Claude app only shows "couldn't start". This
 check runs first and says what's wrong and the one command that fixes it.
 
     older than the pin  -> refuse to start (new code needs what the old version lacks)
     newer than the pin  -> start, with a one-line warning (newer releases keep the
-                           contracts 0x41 relies on, so they shouldn't block you)
+                           contracts s33k relies on, so they shouldn't block you)
     not installed       -> refuse to start
 
-The pins come from 0x41's own installed metadata (the dependency lines in
+The pins come from s33k's own installed metadata (the dependency lines in
 pyproject.toml, as pip recorded them), so a pin bump updates this check by
 itself. The installed versions come from each tool's own code, not from pip's
 records, which can be stale for editable installs.
@@ -36,10 +36,10 @@ def _parse(version: str) -> tuple:
 
 
 def pins() -> dict:
-    """{name: (version, git url)} for every tool 0x41 pins. Empty when 0x41
+    """{name: (version, git url)} for every tool s33k pins. Empty when s33k
     isn't installed (running from a plain source folder): nothing to check."""
     try:
-        reqs = importlib.metadata.requires("0x41") or []
+        reqs = importlib.metadata.requires("s33k") or []
     except importlib.metadata.PackageNotFoundError:
         return {}
     out = {}
@@ -64,17 +64,17 @@ def fix_command(name: str, version: str, url: str) -> str:
 
 
 def check(x41_version: str) -> tuple[list, list]:
-    """(problems, warnings): each a list of messages. Problems mean 0x41
+    """(problems, warnings): each a list of messages. Problems mean s33k
     shouldn't start; warnings are worth one line."""
     problems, warnings = [], []
     for name, (want, url) in sorted(pins().items()):
         have = installed(name)
         if have is None:
-            problems.append(f"{name} isn't installed (or won't load), but 0x41 {x41_version} needs {want}.\n"
+            problems.append(f"{name} isn't installed (or won't load), but s33k {x41_version} needs {want}.\n"
                             f"  Fix: {fix_command(name, want, url)}")
         elif _parse(have) < _parse(want):
-            problems.append(f"{name} {have} is installed, but 0x41 {x41_version} needs {want}.\n"
+            problems.append(f"{name} {have} is installed, but s33k {x41_version} needs {want}.\n"
                             f"  Fix: {fix_command(name, want, url)}")
         elif _parse(have) > _parse(want):
-            warnings.append(f"{name} {have} is newer than the {want} 0x41 {x41_version} was tested with")
+            warnings.append(f"{name} {have} is newer than the {want} s33k {x41_version} was tested with")
     return problems, warnings

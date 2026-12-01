@@ -1,9 +1,9 @@
 """
-`0x41 diff`: what changed between two `0x41 vet` runs of the same domain,
+`s33k diff`: what changed between two `s33k vet` runs of the same domain,
 and which changes matter.
 
 Read-only: it compares the files two vets saved (scan.json from mønømi,
-run.json from 0x41) and contacts nothing.
+run.json from s33k) and contacts nothing.
 
 Three rules keep it honest:
 
@@ -28,8 +28,8 @@ from monomi import common
 from monomi import scope as scope_mod
 from monomi.cli import CRTSH_BEHIND, DISPLAY_NAMES, SOURCE_NAMES
 
-from x41 import home, report
-from x41.vet import clean_target, slug
+from s33k import home, report
+from s33k.vet import clean_target, slug
 
 IMPORTANT, INFO = "important", "info"
 MIN_MONOMI = (1, 15, 0)   # the first scans with rule + targets on every lead
@@ -62,7 +62,7 @@ def find_runs(domain: str, root: str | None = None) -> tuple[str, str]:
         raise DiffError(f"no runs for {domain} yet (looked in {folder})")
     done = [os.path.join(folder, n) for n in names if os.path.isfile(os.path.join(folder, n, "run.json"))]
     if len(done) < 2:
-        raise DiffError(f"{domain} has {len(done)} finished run(s); diff needs two. Run `0x41 vet {domain}`.")
+        raise DiffError(f"{domain} has {len(done)} finished run(s); diff needs two. Run `s33k vet {domain}`.")
     return done[-2], done[-1]
 
 
@@ -75,7 +75,7 @@ def _read_json(path: str) -> dict:
     except (json.JSONDecodeError, UnicodeDecodeError):
         raise DiffError(f"{path} isn't valid JSON")
     if not isinstance(data, dict):
-        raise DiffError(f"{path} isn't a 0x41 run file")
+        raise DiffError(f"{path} isn't a s33k run file")
     return data
 
 

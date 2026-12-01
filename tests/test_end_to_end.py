@@ -12,7 +12,7 @@ from monomi import cli as monomi_cli
 from monomi import emailauth, evidence
 from monomi.paths import build_paths
 
-from x41 import vet as vet_mod
+from s33k import vet as vet_mod
 
 T = "2026-11-08T12:00:00+00:00"
 PAGE = "<title>Origins test site</title>hello"
@@ -84,7 +84,7 @@ def test_the_whole_chain(tmp_path, stubbed_network):
                        out_root=str(tmp_path / "runs"), now=datetime(2026, 11, 16, 2, 0, 0))
     assert code == 0 and len(stubbed_network) == 2              # the two around-the-CDN requests
     text = (tmp_path / "runs" / "origins.test" / "2026-11-16_020000" / "report.md").read_text()
-    assert "# 0x41 vet: origins.test" in text
+    assert "# s33k vet: origins.test" in text
     assert "Email spoofing: **CONFIRMED**" in text
     assert "Origin reachable around the CDN: **CONFIRMED**" in text
     assert "no SPF and no DKIM" in text                          # akashi v0.1.3's tailored fix

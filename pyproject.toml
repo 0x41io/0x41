@@ -1,17 +1,17 @@
-# How Python installs 0x41 (pip install -e .). The code is the x41/ folder
-# (a Python package name can't start with a digit); the command is `0x41`.
+# How Python installs s33k (pip install -e .). The code is the s33k/ folder
+# and the command is `s33k` (until v0.13.0 the package was "0x41", the folder x41/).
 
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "0x41"
-description = "0x41: one command for the suite. monomi finds, akashi proves, kaidoku explains"
+name = "s33k"
+description = "OSLO33 / s33k: one command for the suite. monomi finds, akashi proves, kaidoku explains"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "0x41" }]
+authors = [{ name = "OSLO33" }]
 # Monomi needs 3.14, so the suite does too
 requires-python = ">=3.14"
 dynamic = ["version"]
@@ -19,22 +19,22 @@ dynamic = ["version"]
 # tools aren't on PyPI, and a bare name could pull a stranger's package of the
 # same name. Akashi pins the same Monomi tag, so pip sees one Monomi.
 dependencies = [
-    "monomi @ git+https://github.com/0x41io/monomi@v1.32.2",
-    "akashi @ git+https://github.com/0x41io/akashi@v0.9.0",
-    "kaidoku @ git+https://github.com/0x41io/kaidoku@v0.10.5",
+    "monomi @ git+https://github.com/OSLO-33/monomi@v1.33.0",
+    "akashi @ git+https://github.com/OSLO-33/akashi@v0.10.0",
+    "kaidoku @ git+https://github.com/OSLO-33/kaidoku@v0.11.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/0x41io/0x41"
+Homepage = "https://github.com/OSLO-33/s33k"
 
 [project.scripts]
-0x41 = "x41.cli:main"
+s33k = "s33k.cli:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "x41.__version__" }
+version = { attr = "s33k.__version__" }
 
 [tool.setuptools.packages.find]
-include = ["x41", "x41.*"]
+include = ["s33k", "s33k.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
