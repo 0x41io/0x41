@@ -48,7 +48,7 @@ def left_behind_note(path: str, old: str | None) -> str | None:
     """A note when the key file is missing but the pre-rename one exists."""
     if old and not os.path.lexists(path) and os.path.lexists(old):
         return (f"no key file ({path}), but the old one is still at {old} (the suite was renamed "
-                f"to OSLO33): running without OTX / NVD keys until you move it: {MOVE_CMD}")
+                f"to OSLO-33): running without OTX / NVD keys until you move it: {MOVE_CMD}")
     return None
 
 

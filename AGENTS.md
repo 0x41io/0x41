@@ -21,6 +21,6 @@
 ## Licensing (from v0.10.5)
 
 - s33k (named 0x41 before v0.13.0) is AGPL-3.0-only from v0.10.5 on; earlier versions stay MIT. New files fall under it: add no MIT headers or other license notices.
-- Borrow ideas from other tools (BBOT, ARTEX, ...), never their code: no copying, pasting or translating code from another project, whatever its license, so OSLO33 keeps full ownership and can sell or relicense later.
+- Borrow ideas from other tools (BBOT, ARTEX, ...), never their code: no copying, pasting or translating code from another project, whatever its license, so OSLO-33 keeps full ownership and can sell or relicense later.
 - A new dependency needs its license checked first: MIT, BSD, ISC, Apache-2.0, LGPL, MPL-2.0 and PSF are fine; GPL-2.0-only is not compatible. Name it in the patch description.
 - No outside code contributions without a CLA: ask Roi.

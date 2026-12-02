@@ -17,7 +17,7 @@ can supply a scope file, a research file or a yes; claim() takes only the
 approval id.
 
 Since v0.6.0 the record keeping, the typed yes and the single-use claim are
-MONOMI's approvals core (monomi.approvalcore), the one every OSLO33 approval
+MONOMI's approvals core (monomi.approvalcore), the one every OSLO-33 approval
 gate shares. "Used" is a <rid>.used file only one process can create, so
 two `s33k mcp` servers can never both run the same approval. This module
 keeps what is s33k's own: building a request from a vet's waiting leads,

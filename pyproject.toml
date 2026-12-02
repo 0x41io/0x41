@@ -7,11 +7,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "s33k"
-description = "OSLO33 / s33k: one command for the suite. MONOMI finds, AKASHI proves, KAIDOKU explains"
+description = "OSLO-33 / s33k: one command for the suite. MONOMI finds, AKASHI proves, KAIDOKU explains"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "OSLO33" }]
+authors = [{ name = "OSLO-33" }]
 # Monomi needs 3.14, so the suite does too
 requires-python = ">=3.14"
 dynamic = ["version"]
@@ -19,9 +19,9 @@ dynamic = ["version"]
 # tools aren't on PyPI, and a bare name could pull a stranger's package of the
 # same name. Akashi pins the same Monomi tag, so pip sees one Monomi.
 dependencies = [
-    "monomi @ git+https://github.com/OSLO-33/monomi@v1.33.2",
-    "akashi @ git+https://github.com/OSLO-33/akashi@v0.10.2",
-    "kaidoku @ git+https://github.com/OSLO-33/kaidoku@v0.11.2",
+    "monomi @ git+https://github.com/OSLO-33/monomi@v1.33.3",
+    "akashi @ git+https://github.com/OSLO-33/akashi@v0.10.3",
+    "kaidoku @ git+https://github.com/OSLO-33/kaidoku@v0.11.3",
 ]
 
 [project.urls]

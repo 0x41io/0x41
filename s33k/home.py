@@ -1,6 +1,6 @@
 """
 Where s33k keeps its runs (runs/<domain>/<time>/). The same rule as the
-other OSLO33 tools:
+other OSLO-33 tools:
 
     1. the S33K_HOME environment variable, if it's set
     2. else the repo folder, when s33k runs from a copy of the repo
@@ -42,7 +42,7 @@ def old_env_note(environ=None) -> str | None:
     """A note when the pre-rename variable is still set and the new one isn't."""
     environ = os.environ if environ is None else environ
     if environ.get(OLD_ENV_VAR, "").strip() and not environ.get(ENV_VAR, "").strip():
-        return (f"{OLD_ENV_VAR} is set but s33k reads {ENV_VAR} now (the suite was renamed to OSLO33), "
+        return (f"{OLD_ENV_VAR} is set but s33k reads {ENV_VAR} now (the suite was renamed to OSLO-33), "
                 f"so it's ignored and runs go to {data_home()}. Rename it in ~/.bashrc, then run "
                 "`s33k mcp setup` again")
     return None

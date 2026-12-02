@@ -18,7 +18,7 @@ file and the creds file (sha256) and the exact requests shown; any change
 before the run means refuse, and nothing is sent.
 
 Records, the typed yes and the single-use claim are MONOMI's approvals core
-(monomi.approvalcore), shared by every OSLO33 approval gate. Approvals live in
+(monomi.approvalcore), shared by every OSLO-33 approval gate. Approvals live in
 app-approvals/<rid>.json; each run's result in app-runs/<rid>/.
 """
 

@@ -1,6 +1,6 @@
 # [s33k]
 
-**One command for the OSLO33 suite: [MONOMI](https://github.com/OSLO-33/monomi) finds · [AKASHI](https://github.com/OSLO-33/akashi) proves · [KAIDOKU](https://github.com/OSLO-33/kaidoku) explains.**
+**One command for the OSLO-33 suite: [MONOMI](https://github.com/OSLO-33/monomi) finds · [AKASHI](https://github.com/OSLO-33/akashi) proves · [KAIDOKU](https://github.com/OSLO-33/kaidoku) explains.**
 
 ```bash
 s33k vet example.com --scope scope.txt
@@ -74,6 +74,8 @@ v0.13.0: **0x41 is now s33k**, part of the OSLO33 suite (code name 0x33). The co
 v0.13.1: the tool names are written MONOMI, AKASHI and KAIDOKU in the run, the report and the MCP replies (the step lines read `[1/4] MONOMI`, `[2/4] AKASHI`...). Pins MONOMI v1.33.1, AKASHI v0.10.1 and KAIDOKU v0.11.1 (the same change in each). Commands, MCP tools and every field are unchanged.
 
 v0.13.2 pins MONOMI v1.33.2, AKASHI v0.10.2 and KAIDOKU v0.11.2: the names v0.13.1's release missed in each tool. Display text only.
+
+v0.13.3 pins MONOMI v1.33.3, AKASHI v0.10.3 and KAIDOKU v0.11.3: the company is written OSLO-33 (was OSLO33) everywhere it's shown. The key folder `~/.config/oslo33/` keeps its name. Display text only.
 
 ## Install
 
@@ -176,7 +178,7 @@ An approval covers one vet, the leads listed, the exact requests shown, and the 
 
 **The limit:** this stops an agent that only has MCP tools. An agent that can also run shell commands on your machine could fake a terminal, the same limit as MONOMI's own approvals: anything that can run commands as you can approve as you. Don't leave an agent with both unattended.
 
-The approvals use MONOMI's approvals core (`monomi.approvalcore`), the same code that gates MONOMI's own active checks, so every OSLO33 approval gate shares one tested copy.
+The approvals use MONOMI's approvals core (`monomi.approvalcore`), the same code that gates MONOMI's own active checks, so every OSLO-33 approval gate shares one tested copy.
 
 ### App checks from Claude (since v0.7)
 
@@ -230,10 +232,10 @@ The tests stand fakes in for the tools (so the safety rules are tested directly)
 
 ## Licensing
 
-Copyright (c) 2026 OSLO33.
+Copyright (c) 2026 OSLO-33.
 
 From v0.10.5 on, s33k (named 0x41 before v0.13.0) is licensed under the **GNU Affero General Public License v3.0 only** (AGPL-3.0-only); see [LICENSE](LICENSE). Versions before v0.10.5 were released under the MIT License and stay under it.
 
 In short: you can use, study, change and share it. If you share a changed version, or run one as a network service other people use, you must make its source available to them under the same license. This is a summary; the LICENSE text is what counts.
 
-Outside contributions need a contributor license agreement (CLA), so OSLO33 can keep licensing the project as a whole. Open an issue and ask before sending a pull request.
+Outside contributions need a contributor license agreement (CLA), so OSLO-33 can keep licensing the project as a whole. Open an issue and ask before sending a pull request.
