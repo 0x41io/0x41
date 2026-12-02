@@ -77,6 +77,8 @@ v0.13.2 pins MONOMI v1.33.2, AKASHI v0.10.2 and KAIDOKU v0.11.2: the names v0.13
 
 v0.13.3 pins MONOMI v1.33.3, AKASHI v0.10.3 and KAIDOKU v0.11.3: the company is written OSLO-33 (was OSLO33) everywhere it's shown. The key folder `~/.config/oslo33/` keeps its name. Display text only.
 
+v0.14.0 pins MONOMI v1.34.0, AKASHI v0.10.4 and KAIDOKU v0.12.0. **`--ai` on any model:** the briefings in `s33k vet --ai` come from KAIDOKU, which (like MONOMI) now reads `O33_AI_URL`, `O33_AI_MODEL` and `O33_AI_KEY`: set them in `~/.bashrc` to use a local model (Ollama, LM Studio...) or another hosted one instead of Claude. Plain http only to this machine, the key never shown; see KAIDOKU's README. Vets started from Claude over MCP never use AI, as before.
+
 ## Install
 
 Requires Python 3.14 (MONOMI needs it).
@@ -114,7 +116,7 @@ If you set `X41_HOME`, rename it to `S33K_HOME` in `~/.bashrc` (s33k says so if 
 ```bash
 s33k vet example.com                          # scan, passive proofs, explain
 s33k vet example.com --scope scope.txt        # plus active proofs, after your yes
-s33k vet example.com --scope scope.txt --ai   # plus AI briefings (needs ANTHROPIC_API_KEY)
+s33k vet example.com --scope scope.txt --ai   # plus AI briefings (Claude, or O33_AI_URL: see below)
 s33k vet example.com --no-active              # never run active proofs
 s33k vet example.com --no-cves                # skip the CVE lookups
 s33k vet example.com --hosts lab-hosts.txt    # also check hostnames you already know
