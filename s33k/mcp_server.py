@@ -186,7 +186,7 @@ def _cve_row(r: dict) -> dict:
 def _cves_by_host(results: list) -> list:
     """One line per server: how many CVEs its banner matched, how many of those
     KAIDOKU rates PATCH NOW, how many are in CISA KEV, and the top few (KAIDOKU's
-    ranking). Counts only, from kaidoku's verdicts: nothing here changes one.
+    ranking). Counts only, from KAIDOKU's verdicts: nothing here changes one.
     A server matching many CVEs is usually one old version string, not many
     separate problems, so this is what to read first (v0.10.5, PlayStation:
     20 CVEs on one IP read as 12 separate PATCH NOW lines)."""

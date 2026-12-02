@@ -13,7 +13,7 @@
   which the person writes, in MONOMI's scope format), never a scope file or a path. A program only scopes a
   PASSIVE vet (out-of-scope hosts set aside, its exact hosts checked): a vet started over MCP always runs
   with `--no-active`, so a program never makes an active request possible from MCP.
-- Approval records, the typed yes and the single-use claim come from mønømi's `monomi.approvalcore`, never a
+- Approval records, the typed yes and the single-use claim come from MONOMI's `monomi.approvalcore`, never a
   copy here. A change to that core is made in MONOMI (its contract test names what s33k uses) and pinned here.
 - Tool versions are pinned to exact tags in `pyproject.toml`. Bump them together, and only to tags whose tests pass together.
 - Release checklist: VERSION (`s33k/__init__.py`), README, behavior tests, `pycodestyle --max-line-length=120`, `git diff --check`, one lab run on 41xlab.
