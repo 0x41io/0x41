@@ -3,7 +3,7 @@ The s33k command line.
 
     s33k vet example.com                        scan, prove (passive), explain
     s33k vet example.com --scope scope.txt      ...and active proofs, after a typed yes
-    s33k vet example.com --ai                   ...with AI briefings (kaidoku)
+    s33k vet example.com --ai                   ...with AI briefings (KAIDOKU)
     s33k mcp                                    the MCP server, for AI agents
     s33k mcp setup                              add it to the Claude desktop app's config
     s33k mcp keys                               save this terminal's OTX / NVD keys for it (600 file)
@@ -20,23 +20,23 @@ from s33k import __version__, vet as vet_mod
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="s33k", description="s33k: mønømi finds · akashi proves · kaidoku explains")
+    p = argparse.ArgumentParser(prog="s33k", description="s33k: MONOMI finds · AKASHI proves · KAIDOKU explains")
     p.add_argument("--version", action="version", version=f"s33k {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
     r = sub.add_parser("vet", help="scan a domain, prove its leads, explain every finding")
     r.add_argument("domain", help="target domain, e.g. example.com")
     scope = r.add_mutually_exclusive_group()
     scope.add_argument("--scope", metavar="FILE",
-                       help="scope file (Monomi's format): out-of-scope hosts are set aside, its exact hosts "
+                       help="scope file (MONOMI's format): out-of-scope hosts are set aside, its exact hosts "
                             "are checked too, and active proofs need it (they still ask first)")
     scope.add_argument("--program", metavar="NAME",
                        help="a program's scope file by name: programs/NAME.txt in s33k's data folder")
-    r.add_argument("--ai", action="store_true", help="AI briefings for each finding and CVE (kaidoku)")
+    r.add_argument("--ai", action="store_true", help="AI briefings for each finding and CVE (KAIDOKU)")
     r.add_argument("--no-active", action="store_true", help="never run active proofs, even with --scope")
-    r.add_argument("--no-cves", action="store_true", help="skip explaining the CVEs monomi saw")
-    r.add_argument("--hosts", metavar="FILE", help="also check hostnames you already know (passed to monomi)")
+    r.add_argument("--no-cves", action="store_true", help="skip explaining the CVEs MONOMI saw")
+    r.add_argument("--hosts", metavar="FILE", help="also check hostnames you already know (passed to MONOMI)")
     r.add_argument("--bbot", metavar="FILE",
-                   help="also check the in-scope hostnames in a BBOT output.json (passed to monomi; "
+                   help="also check the in-scope hostnames in a BBOT output.json (passed to MONOMI; "
                         "s33k never runs BBOT)")
     # Hidden: the MCP server picks the run folder up front so it can follow the job.
     # vet() still refuses any folder outside runs/.
@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     a = sub.add_parser("approve", help="approve active proofs an agent asked for (shows every request, typed yes)")
     a.add_argument("rid", help="the approval id the agent gave you, e.g. k7m2-x9pq")
     a.add_argument("--scope", metavar="FILE", required=True,
-                   help="scope file (mønømi's format): only hosts it allows are touched")
+                   help="scope file (MONOMI's format): only hosts it allows are touched")
     a.add_argument("--research", metavar="FILE", help="research header file (sent on active requests)")
     a.add_argument("--creds", metavar="FILE",
                    help="app checks only: your test accounts' logins (JSON, chmod 600); never shown")
@@ -103,7 +103,7 @@ def main(argv=None) -> int:
         return 0
     if args.command == "diff":
         return run_diff(args)   # before the banner, so --json output is pure JSON
-    print(f"[s33k] {__version__} · mønømi finds · akashi proves · kaidoku explains")
+    print(f"[s33k] {__version__} · MONOMI finds · AKASHI proves · KAIDOKU explains")
     if args.command == "approve":
         from s33k import app_approvals, approvals
         try:
@@ -135,7 +135,7 @@ def main(argv=None) -> int:
                                cves=not args.no_cves, hosts_file=args.hosts, run_dir=args.run_dir,
                                program=args.program, bbot_file=args.bbot)
         except KeyboardInterrupt:
-            print("\ns33k: stopped. Anything already proven is in akashi's proof history.", file=sys.stderr)
+            print("\ns33k: stopped. Anything already proven is in AKASHI's proof history.", file=sys.stderr)
             return 130
     return 1
 

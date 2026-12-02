@@ -37,7 +37,7 @@ JOB_FILE = "job.json"
 LOG_FILE = "vet.log"
 TAIL_LINES = 15
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
-_ART = re.compile(r"[\s░▒▓█]+")  # a line of only block characters: mønømi's banner
+_ART = re.compile(r"[\s░▒▓█]+")  # a line of only block characters: MONOMI's banner
 _JOB_ID = re.compile(r"[a-z0-9._-]+/\d{4}-\d{2}-\d{2}_\d{6}")
 
 # Processes this server started, by pid. Polling them reaps them when they
@@ -162,7 +162,7 @@ def start(domain: str, hosts_file: str | None = None, *, root: str | None = None
     """Start a vet in the background and return at once.
 
     One at a time: if a vet is still running, JobError names it. A bad domain
-    is refused here, with mønømi's own rule, before any folder is made."""
+    is refused here, with MONOMI's own rule, before any folder is made."""
     try:
         domain = clean_target(domain)
     except ValueError as e:

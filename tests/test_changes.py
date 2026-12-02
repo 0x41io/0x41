@@ -14,7 +14,7 @@ D = "diff.test"
 
 
 def scan(**over):
-    """A small, complete mønømi scan; tests change only what they're about."""
+    """A small, complete MONOMI scan; tests change only what they're about."""
     s = {
         "monomi_version": "1.19.0", "target": D,
         "sources": {"certspotter": {"source": "certspotter", "subdomains": [D, f"www.{D}"]}},
@@ -172,7 +172,7 @@ def test_different_failures_say_which_run(tmp_path):
 
 
 def test_saved_copy_is_one_entry_not_two(tmp_path):
-    # From the 41xlab lab run: OTX timed out, mønømi used its saved copy, and
+    # From the 41xlab lab run: OTX timed out, MONOMI used its saved copy, and
     # filed the error as "AlienVault OTX" but the copy as "otx".
     new = scan(errors={"AlienVault OTX": "read timed out; using the saved copy from 2026-11-21T03:05:41+00:00"})
     new["sources"]["otx"] = {"source": "otx", "subdomains": [], "from_saved": True,
@@ -256,7 +256,7 @@ KEY = "takeover:old.diff.test>old-zz9.azurewebsites.net"
 
 def test_disappeared_lead_akashi_confirmed_points_at_recheck(tmp_path):
     # The lab case: akashi confirmed email spoofing, then DMARC went to
-    # reject, mønømi stopped flagging it and akashi had nothing to prove.
+    # reject, MONOMI stopped flagging it and AKASHI had nothing to prove.
     old = scan(paths={"paths": [TAKEOVER], "leads": []})
     r = diff(tmp_path, old, scan(), run(verdicts=[verdict("confirmed")]))
     assert kinds(r) == ["lead_not_flagged"]

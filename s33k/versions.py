@@ -1,5 +1,5 @@
 """
-Check that the installed mønømi, akashi and kaidoku match what this s33k pins.
+Check that the installed MONOMI, AKASHI and KAIDOKU match what this s33k pins.
 
 s33k pins each tool to an exact git tag in pyproject.toml. `pip install -e .`
 doesn't always upgrade a git package that's already installed, so after a pin

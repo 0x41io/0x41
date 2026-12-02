@@ -3,16 +3,16 @@ Bug bounty programs: a scope file per program, named, so a vet can be scoped
 from the terminal (`s33k vet DOMAIN --program NAME`) or by an agent over MCP
 (`vet_start(domain, program=NAME)`) without anyone handing it a path.
 
-A program is programs/<name>.txt in s33k's data folder, in mønømi's scope
+A program is programs/<name>.txt in s33k's data folder, in MONOMI's scope
 format (one rule per line: `example.com`, `*.example.com`, `!excluded.example.com`),
 so a program's scope list can be pasted in. The person writes these files;
 an agent can only name one, the same rule as app-check cases (cases/<name>.toml):
 no MCP tool takes a scope file, a path or a target list.
 
 What a program does in a vet (v0.10.0), all passive:
-  - mønømi gets it as --scope: hosts it doesn't allow are set aside, with the
+  - MONOMI gets it as --scope: hosts it doesn't allow are set aside, with the
     rule named, instead of becoming leads (gate check 1);
-  - its exact in-scope hosts under the vetted domain go to mønømi as extra
+  - its exact in-scope hosts under the vetted domain go to MONOMI as extra
     hosts, so hosts certificate logs never show (behind a wildcard
     certificate) are still checked.
 Active proofs still need a person: `s33k approve` at a terminal, or `s33k vet
@@ -53,8 +53,8 @@ def program_path(name: str) -> str:
 
 def exact_hosts(scope_path: str, domain: str) -> list[str]:
     """The scope file's exact in-scope hosts under this domain (not the domain
-    itself, not wildcards, not excluded), for mønømi to check as extra hosts.
-    Read with mønømi's own scope parser, so s33k reads the file the same way."""
+    itself, not wildcards, not excluded), for MONOMI to check as extra hosts.
+    Read with MONOMI's own scope parser, so s33k reads the file the same way."""
     from monomi import scope as monomi_scope
     s = monomi_scope.load(scope_path)
     domain = domain.lower().rstrip(".")

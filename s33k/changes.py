@@ -2,19 +2,19 @@
 `s33k diff`: what changed between two `s33k vet` runs of the same domain,
 and which changes matter.
 
-Read-only: it compares the files two vets saved (scan.json from mønømi,
+Read-only: it compares the files two vets saved (scan.json from MONOMI,
 run.json from s33k) and contacts nothing.
 
 Three rules keep it honest:
 
-    1. Stable keys, not positions. Leads are matched by akashi's lead_key()
+    1. Stable keys, not positions. Leads are matched by AKASHI's lead_key()
        (rule + targets), hosts by name, ports by IP + port, CVEs by ID, so a
        lead renumbered from P1 to P2 is not a change.
     2. A source that failed or was cut short can't invent a change. A host
        counts as new only if a source that found it now was complete in the
        older run too; otherwise it goes under "couldn't tell".
-    3. Only akashi says "fixed". A lead mønømi stops flagging is "no longer
-       flagged" (info); a lead akashi confirmed and now rules out is fixed.
+    3. Only AKASHI says "fixed". A lead MONOMI stops flagging is "no longer
+       flagged" (info); a lead AKASHI confirmed and now rules out is fixed.
 
 Every change is {"level", "kind", "key", "title", "detail"}, with level
 "important" or "info".
@@ -85,7 +85,7 @@ def load_run(run_dir: str) -> dict:
     scan = _read_json(os.path.join(run_dir, "scan.json"))
     version = common.scan_version(scan)
     if version is None or version < MIN_MONOMI:
-        raise DiffError(f"{run_dir}: the scan is from a mønømi older than "
+        raise DiffError(f"{run_dir}: the scan is from a MONOMI older than "
                         f"{'.'.join(map(str, MIN_MONOMI))}, so its leads have no stable keys")
     return {"dir": run_dir, "run": run, "scan": scan}
 
@@ -101,11 +101,11 @@ def source_report(scan: dict) -> dict[str, tuple[str, str]]:
     """Each source in a scan -> (state, short reason).
 
     state is "complete", "incomplete" or "failed":
-      incomplete = cut short (mønømi's "partial"), or an old saved copy used
+      incomplete = cut short (MONOMI's "partial"), or an old saved copy used
                    because the live source failed ("from_saved")
       failed     = it errored and nothing came back
 
-    mønømi files errors under a source's display name ("AlienVault OTX") and
+    MONOMI files errors under a source's display name ("AlienVault OTX") and
     results under its own name ("otx"); SOURCE_NAMES joins the two, so one
     failure is one entry. When a saved copy stood in for a failed source, the
     saved copy's entry tells the story and the error isn't counted twice."""
@@ -244,16 +244,16 @@ def lead_changes(old, new, changes, couldnt_tell):
                                f"rule {item.get('rule') or '?'}"))
     for key in sorted(set(before) - set(after)):
         item = before[key]
-        # Not "fixed": mønømi not seeing it isn't proof. If akashi confirmed
+        # Not "fixed": MONOMI not seeing it isn't proof. If AKASHI confirmed
         # it last time, point at the one command that can prove the fix.
-        detail = ("akashi confirmed it last run: run `akashi recheck` to prove it's fixed" if key in confirmed
-                  else "mønømi stopped flagging it; only akashi can say it's fixed")
+        detail = ("AKASHI confirmed it last run: run `akashi recheck` to prove it's fixed" if key in confirmed
+                  else "MONOMI stopped flagging it; only AKASHI can say it's fixed")
         changes.append(_change(INFO, "lead_not_flagged", key,
                                f"no longer flagged: {item.get('title') or key}", detail))
 
 
 def verdict_changes(old, new, changes, couldnt_tell):
-    """Akashi's verdicts, matched by lead key. Its own words decide: a
+    """AKASHI's verdicts, matched by lead key. Its own words decide: a
     confirmed lead it now rules out is fixed; a ruled-out one it now
     confirms is open again."""
     before = {v["key"]: v for v in old["run"].get("verdicts") or [] if v.get("key")}
@@ -265,16 +265,16 @@ def verdict_changes(old, new, changes, couldnt_tell):
         what = v.get("headline") or key
         if now == "confirmed" and was == "ruled_out":
             changes.append(_change(IMPORTANT, "reopened", key, f"open again: {what}",
-                                   "akashi ruled it out before and confirms it now"))
+                                   "AKASHI ruled it out before and confirms it now"))
         elif now == "confirmed" and was != "confirmed":
-            changes.append(_change(IMPORTANT, "confirmed", key, f"akashi confirms: {what}",
+            changes.append(_change(IMPORTANT, "confirmed", key, f"AKASHI confirms: {what}",
                                    f"was {was or 'not checked'}"))
         elif was == "confirmed" and now == "ruled_out":
             changes.append(_change(IMPORTANT, "fixed", key, f"fixed: {what}",
-                                   "akashi confirmed it before and rules it out now"))
+                                   "AKASHI confirmed it before and rules it out now"))
         elif was == "confirmed" and now == "inconclusive":
             changes.append(_change(INFO, "unclear", key, f"can't tell any more: {what}",
-                                   "akashi confirmed it before; this run was inconclusive"))
+                                   "AKASHI confirmed it before; this run was inconclusive"))
 
 
 def _spf_all(record) -> str | None:
@@ -316,7 +316,7 @@ def wildcard_changes(old, new, changes, couldnt_tell):
 
 def failed_sources(old, new, couldnt_tell):
     """One line per source that wasn't complete in either run, with
-    mønømi's own reason: "crt.sh: behind on the CT logs (both runs)"."""
+    MONOMI's own reason: "crt.sh: behind on the CT logs (both runs)"."""
     a, b = source_report(old["scan"]), source_report(new["scan"])
     for name in sorted(set(a) | set(b)):
         sa, sb = a.get(name, ("missing", "")), b.get(name, ("missing", ""))

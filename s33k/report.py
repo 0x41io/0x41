@@ -1,6 +1,6 @@
 """
 The Markdown report for one `s33k vet`. Built only from what the tools
-returned: akashi decided every verdict, kaidoku explained it; nothing here
+returned: AKASHI decided every verdict, KAIDOKU explained it; nothing here
 judges anything.
 
 Hostnames, headlines and evidence come from the target, so every such string
@@ -22,18 +22,18 @@ def md(text) -> str:
 
 
 def _demote(briefing: str) -> str:
-    """Kaidoku's briefings use ## headings; inside a finding they sit lower."""
+    """KAIDOKU's briefings use ## headings; inside a finding they sit lower."""
     return re.sub(r"^## ", "#### ", briefing, flags=re.MULTILINE)
 
 
 def left_out_line(cut: dict, most: int = 10) -> str:
-    """One line on what mønømi's cap left out (see vet.left_out)."""
+    """One line on what MONOMI's cap left out (see vet.left_out)."""
     bits = []
     if cut.get("paths"):
         bits.append(f"{cut['paths']} attack path(s)")
     if cut.get("leads"):
         bits.append(f"{cut['leads']} lead(s)")
-    line = f"{' and '.join(bits)} past mønømi's top 10, never proven"
+    line = f"{' and '.join(bits)} past MONOMI's top 10, never proven"
     hosts = cut.get("lead_hosts") or []
     if hosts:
         more = f" and {len(hosts) - most} more" if len(hosts) > most else ""
@@ -53,7 +53,7 @@ def _names(items, most=3) -> str:
 
 def coverage_lines(rec: dict) -> list:
     """A few plain lines for the terminal on how complete the scan was and what
-    mønømi set aside (v0.12.0, issue #4). Nothing when it was complete and
+    MONOMI set aside (v0.12.0, issue #4). Nothing when it was complete and
     nothing was set aside: a full, clean scan stays quiet."""
     cov, out = rec.get("coverage") or {}, []
     if cov.get("why"):
@@ -63,7 +63,7 @@ def coverage_lines(rec: dict) -> list:
         out.append(f"{oos['count']} host(s) out of scope, left out of the evidence")
     aside = len(rec.get("set_aside") or []) + int(rec.get("set_aside_more") or 0)
     if aside:
-        out.append(f"{aside} item(s) set aside by mønømi's gate (out of scope or not the target's own)")
+        out.append(f"{aside} item(s) set aside by MONOMI's gate (out of scope or not the target's own)")
     return out
 
 
@@ -92,7 +92,7 @@ def _finding(lead: dict) -> list:
     out = [f"### {md(lead['id'])} · {md(lead['name'])}: **{lead['label']}**", "",
            f"> {md(lead['headline'])}", ""]
     for note in lead.get("notes") or []:
-        out += [f"**Note (mønømi):** {md(note)}", ""]
+        out += [f"**Note (MONOMI):** {md(note)}", ""]
     steps = " → ".join(f"{t['word']} ({when(t['checked_at'])})" for t in lead.get("timeline") or [])
     if steps:
         out += [f"**History:** {steps}", ""]
@@ -107,7 +107,7 @@ def _finding(lead: dict) -> list:
     if nxt:
         out += [f"**Next step:** {md(nxt)}", ""]
     if lead.get("briefing"):
-        out += ["#### Explained (AI briefing, kaidoku)", "", _demote(lead["briefing"]), ""]
+        out += ["#### Explained (AI briefing, KAIDOKU)", "", _demote(lead["briefing"]), ""]
     elif lead.get("briefing_error"):
         out += [f"*AI briefing failed: {md(lead['briefing_error'])}*", ""]
     return out
@@ -118,9 +118,9 @@ def _cves(rec: dict) -> list:
     results = cves.get("results") or []
     if not results and not cves.get("missing"):
         return []
-    out = ["## CVEs mønømi saw", "",
+    out = ["## CVEs MONOMI saw", "",
            "From Shodan's existing data on the target's own servers (CDN edges and servers "
-           "mønømi labels as someone else's, like a shared front end, left out). "
+           "MONOMI labels as someone else's, like a shared front end, left out). "
            "A version banner match, not proof the flaw is reachable.", "",
            "| CVE | Verdict | CVSS | EPSS | CISA KEV | Found on |", "|---|---|---|---|---|---|"]
     for r in results:
@@ -163,17 +163,17 @@ def _coverage(rec: dict) -> list:
 
 
 def _set_aside(rec: dict) -> list:
-    """What mønømi's gate set aside, with its reason (v0.12.0, issue #4)."""
+    """What MONOMI's gate set aside, with its reason (v0.12.0, issue #4)."""
     items, more = rec.get("set_aside") or [], int(rec.get("set_aside_more") or 0)
     if not items and not more:
         return []
-    out = ["## Set aside by mønømi", "",
+    out = ["## Set aside by MONOMI", "",
            "Out of scope or not the target's own server: neither attack paths nor leads, never proven.", ""]
     for item in items:
         where = f" ({_names(item.get('hosts') or [])})" if item.get("hosts") else ""
         out.append(f"- **{md(item['rule'])}** {md(item['title'])}{where}: {md(item['why'])}")
     if more:
-        out.append(f"- and {more} more past mønømi's cap")
+        out.append(f"- and {more} more past MONOMI's cap")
     return out + [""]
 
 
@@ -187,8 +187,8 @@ def markdown(rec: dict) -> str:
                                                           if d.get("state") in STATE_ORDER else 9, d["id"]))
     out = [f"# s33k vet: {md(rec.get('target') or rec.get('domain'))}", "",
            f"*{md(rec.get('started'))} · {tools} · scope: {scope}*", "",
-           "mønømi found it · akashi proved it · kaidoku explained it. Every verdict below was "
-           "decided by akashi's code from the evidence shown; the explanations never change one.", "",
+           "MONOMI found it · AKASHI proved it · KAIDOKU explained it. Every verdict below was "
+           "decided by AKASHI's code from the evidence shown; the explanations never change one.", "",
            "## Summary", "", f"**{tally(rec)}**", ""]
     if leads:
         out += ["| ID | Finding | State | Fix owner |", "|---|---|---|---|"]
@@ -210,16 +210,16 @@ def markdown(rec: dict) -> str:
         out += ["## Not proven", "", "Listed so nothing is dropped silently.", ""]
         out += [f"- **{md(n['id'])}** {md(n['rule'])}: {md(n['reason'])}"
                 + (f". Would {md(n['summary'])}" if n.get("summary") else "") for n in not_proven]
-        out += [f"- **{md(u['id'])}** {md(u['rule'])}: akashi doesn't prove this kind of lead yet"
+        out += [f"- **{md(u['id'])}** {md(u['rule'])}: AKASHI doesn't prove this kind of lead yet"
                 for u in unhandled]
         if cut:
-            out.append(f"- **Left out by mønømi:** {left_out_line(cut, most=len(cut.get('lead_hosts') or []))}. "
-                       "Re-run mønømi on those hosts (`--hosts`) to see them")
+            out.append(f"- **Left out by MONOMI:** {left_out_line(cut, most=len(cut.get('lead_hosts') or []))}. "
+                       "Re-run MONOMI on those hosts (`--hosts`) to see them")
         out.append("")
 
     out += _set_aside(rec)
     out += _cves(rec)
-    out += ["## Files", "", "- `scan.json`: mønømi's scan",
-            "- `verdicts.jsonl`: this run's akashi verdicts (the full proof history stays in akashi)",
+    out += ["## Files", "", "- `scan.json`: MONOMI's scan",
+            "- `verdicts.jsonl`: this run's AKASHI verdicts (the full proof history stays in AKASHI)",
             "- `run.json`: everything above, as data", ""]
     return "\n".join(out)

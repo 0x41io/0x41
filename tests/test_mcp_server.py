@@ -40,7 +40,7 @@ def call(name, args):
 
 @pytest.fixture(autouse=True)
 def homes(tmp_path, monkeypatch):
-    """runs/ and mønømi's scans folder both live in tmp_path."""
+    """runs/ and MONOMI's scans folder both live in tmp_path."""
     monkeypatch.setenv("S33K_HOME", str(tmp_path / "s33k"))
     scans = tmp_path / "monomi-scans"
     scans.mkdir()
@@ -366,7 +366,7 @@ def test_vet_keeps_what_waiting_active_proofs_would_send(tmp_path):
     assert l2["active"] is True and l2["would_send"] == ["GET https://www.example.test/"]
 
 
-# --- v0.8: leads name their hosts, findings carry mønømi's notes ---------------------
+# --- v0.8: leads name their hosts, findings carry MONOMI's notes ---------------------
 
 SUMMARY = "check whether www.example.test can be reached directly at the origin 198.51.100.7, around the CDN"
 NOTE = ("missing or weak DMARC / email spoofing is often out of scope for bug bounty "
@@ -396,7 +396,7 @@ def test_findings_carry_the_note_and_keep_their_verdict(homes):
     assert p1["label"] == "CONFIRMED" and p1["state"] == "open"
 
 
-# --- v0.9.0: what mønømi's cap left out --------------------------------------------
+# --- v0.9.0: what MONOMI's cap left out --------------------------------------------
 
 def test_vet_status_names_what_monomi_left_out(homes):
     cut = {"paths": 0, "leads": 3, "lead_hosts": ["site11.example.test", "site12.example.test"]}

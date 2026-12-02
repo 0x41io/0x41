@@ -5,7 +5,7 @@ s33k mcp setup: add the s33k MCP server to the Claude desktop app's config.
     s33k mcp setup --yes    # write without asking
     s33k mcp setup --print  # only print the entry (to add it by hand)
 
-The careful parts come from mønømi's own setup (monomi.mcp_setup), so both
+The careful parts come from MONOMI's own setup (monomi.mcp_setup), so both
 tools find the same config files and follow the same safety rules: every
 copy of the config is found (Windows can have several, and the app reads
 only one), all are read before any is written (a broken file stops

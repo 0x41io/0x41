@@ -270,7 +270,7 @@ def test_the_domain_is_cleaned_the_way_monomi_cleans_it(tmp_path):
     assert (tmp_path / "example.test" / "2026-11-16_010000" / "report.md").exists()  # folder matches it
 
 
-# --- v0.8: leads name their hosts, findings carry mønømi's notes ---------------------
+# --- v0.8: leads name their hosts, findings carry MONOMI's notes ---------------------
 
 EMAIL_NOTE = ("missing or weak DMARC / email spoofing is often out of scope for bug bounty "
               "programs: check the program's rules")
@@ -309,8 +309,8 @@ def test_findings_carry_monomis_gate_notes(tmp_path):
     assert leads["P1"]["state"] == "open"          # labeled, never hidden or changed
     assert "notes" not in leads["L2"]              # no note, no key
     text = (run_dir / "report.md").read_text()
-    assert f"**Note (mønømi):** {EMAIL_NOTE}" in text
-    assert text.count("**Note (mønømi):**") == 1
+    assert f"**Note (MONOMI):** {EMAIL_NOTE}" in text
+    assert text.count("**Note (MONOMI):**") == 1
 
 
 def test_gate_notes_reads_paths_and_leads(tmp_path):
@@ -323,18 +323,18 @@ def test_gate_notes_reads_paths_and_leads(tmp_path):
     assert vet_mod.gate_notes(str(path)) == {}
 
 
-# --- v0.9.0: what mønømi's cap left out is listed, never dropped ----------------------
+# --- v0.9.0: what MONOMI's cap left out is listed, never dropped ----------------------
 
 SCAN_WITH_CUT = {"paths": {"paths": [], "leads": [], "more": 0, "more_leads": 3,
                            "more_leads_hosts": ["site11.example.test", "site12.example.test"]}}
 
 
-def test_left_out_reads_mønømis_counts_and_hosts(tmp_path):
+def test_left_out_reads_monomis_counts_and_hosts(tmp_path):
     path = tmp_path / "scan.json"
     path.write_text(json.dumps(SCAN_WITH_CUT))
     assert vet_mod.left_out(str(path)) == {"paths": 0, "leads": 3,
                                            "lead_hosts": ["site11.example.test", "site12.example.test"]}
-    # A scan from before mønømi v1.23.0: the count, no hosts
+    # A scan from before MONOMI v1.23.0: the count, no hosts
     path.write_text(json.dumps({"paths": {"more": 2, "more_leads": 1}}))
     assert vet_mod.left_out(str(path)) == {"paths": 2, "leads": 1, "lead_hosts": []}
     # Nothing cut, or no attack-path data at all
@@ -350,23 +350,23 @@ def test_the_report_lists_what_was_left_out_under_not_proven(tmp_path, capsys):
     assert rec["left_out"]["leads"] == 3
     text = (run_dir / "report.md").read_text()
     not_proven = text.split("## Not proven", 1)[1]
-    assert ("**Left out by mønømi:** 3 lead(s) past mønømi's top 10, never proven "
+    assert ("**Left out by MONOMI:** 3 lead(s) past MONOMI's top 10, never proven "
             "(leads about site11.example.test, site12.example.test)") in not_proven
     # Counted in the tally, so the summary line doesn't hide them
     assert "4 not proven" in report.tally(rec)   # L3 (akashi can't prove it yet) + the 3 cut
-    assert "past mønømi's top 10" in capsys.readouterr().out   # said during the run too
+    assert "past MONOMI's top 10" in capsys.readouterr().out   # said during the run too
 
 
 def test_nothing_left_out_adds_nothing(tmp_path):
     _, run_dir = go(tmp_path, Fake(), scope="scope.txt")
     assert json.loads((run_dir / "run.json").read_text())["left_out"] is None
-    assert "Left out by mønømi" not in (run_dir / "report.md").read_text()
+    assert "Left out by MONOMI" not in (run_dir / "report.md").read_text()
 
 
 def test_left_out_line_caps_long_host_lists():
     cut = {"paths": 1, "leads": 12, "lead_hosts": [f"h{n}.example.test" for n in range(12)]}
     line = report.left_out_line(cut)
-    assert line.startswith("1 attack path(s) and 12 lead(s) past mønømi's top 10")
+    assert line.startswith("1 attack path(s) and 12 lead(s) past MONOMI's top 10")
     assert "h9.example.test and 2 more" in line and "h10.example.test" not in line
 
 
@@ -397,7 +397,7 @@ def test_every_akashi_dangling_ns_reason_has_words():
 # --- v0.12.0 (issue #4): coverage, set-aside items and out-of-scope hosts ----------------
 
 # Like the field runs: crt.sh down (website and database), OTX timed out and
-# fell back to a saved copy, Cert Spotter answered; mønømi's gate set one item
+# fell back to a saved copy, Cert Spotter answered; MONOMI's gate set one item
 # aside and left 147 hosts out of scope
 FAILED_SCAN = {
     "errors": {"crt.sh": "HTTP 502", "crt.sh database": "timed out after 60s",
@@ -424,7 +424,7 @@ def test_a_wildcard_scope_with_failed_sources_is_partial(tmp_path, capsys):
     cov = rec["coverage"]
     assert cov["word"] == "partial" and cov["scope_kind"] == "wildcard"
     assert cov["why"] == "hosts may be missing: crt.sh, crt.sh database, AlienVault OTX didn't answer in full"
-    assert cov["sources"]["answered"] == 1 and cov["sources"]["total"] == 7   # Cert Spotter only (mønømi v1.32: 7)
+    assert cov["sources"]["answered"] == 1 and cov["sources"]["total"] == 7   # Cert Spotter only (MONOMI v1.32: 7)
     assert {f["source"]: f["why"] for f in cov["sources"]["failed"]}["crt.sh"] == "HTTP 502"
     # The summary line can't say clean
     assert "coverage partial" in report.tally(rec)
@@ -478,7 +478,7 @@ def test_a_source_cut_short_makes_a_whole_domain_scan_partial(tmp_path):
 
 
 def test_a_by_design_sample_is_noted_never_a_gap(tmp_path, capsys):
-    # mønømi v1.32.2: subdomain.center without a key sends a random sample on big
+    # MONOMI v1.32.2: subdomain.center without a key sends a random sample on big
     # domains, every time. Partial would then mean nothing, so it's a note.
     why = "returned a random sample of 500 names (the keyless limit)"
     scan = {"errors": {}, "sources": {"crt.sh": {}, "crt.sh database": {}, "certspotter": {}, "otx": {},
@@ -526,7 +526,7 @@ def test_set_aside_items_reach_the_report_with_the_gates_reason(tmp_path):
     assert rec["set_aside"] == [{"rule": "email_spoofing", "title": "Send email as example.test",
                                  "hosts": ["example.test"],
                                  "why": "example.test is not in the scope file: no rule matches"}]
-    section = (run_dir / "report.md").read_text().split("## Set aside by mønømi", 1)[1]
+    section = (run_dir / "report.md").read_text().split("## Set aside by MONOMI", 1)[1]
     assert ("- **email_spoofing** Send email as example.test (example.test): "
             "example.test is not in the scope file: no rule matches") in section
 
@@ -535,11 +535,11 @@ def test_a_scan_from_before_any_of_this_adds_nothing(tmp_path):
     _, run_dir = go(tmp_path, Fake())   # scan.json is {}: no errors, sources or paths
     rec = json.loads((run_dir / "run.json").read_text())
     assert rec["set_aside"] == [] and rec["out_of_scope"] is None
-    assert "## Set aside by mønømi" not in (run_dir / "report.md").read_text()
+    assert "## Set aside by MONOMI" not in (run_dir / "report.md").read_text()
 
 
 def test_crtsh_behind_is_said_as_behind_not_failed(tmp_path):
-    # The lab: crt.sh answered 0 while Cert Spotter found certificates (mønømi's CRTSH_BEHIND)
+    # The lab: crt.sh answered 0 while Cert Spotter found certificates (MONOMI's CRTSH_BEHIND)
     why = "no certificates for this domain yet: the crt.sh database answered with 0 while Cert Spotter found 4"
     scan = {"errors": {"crt.sh": why, "crt.sh database": why},
             "sources": {"certspotter": {}, "otx": {}}}

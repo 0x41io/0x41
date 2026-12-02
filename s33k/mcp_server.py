@@ -1,7 +1,7 @@
 """
 The s33k MCP server: lets an AI agent (Claude) run the suite's whole chain,
-mønømi finds · akashi proves · kaidoku explains, not just mønømi's separate
-checks (mønømi keeps its own MCP server for those).
+MONOMI finds · AKASHI proves · KAIDOKU explains, not just MONOMI's separate
+checks (MONOMI keeps its own MCP server for those).
 
 Run it with:  s33k mcp
 It talks over stdin/stdout, so nothing may ever be printed to stdout here:
@@ -12,7 +12,7 @@ Six tools:
     vet_start      start a passive vet in the background, get a job id back
     vet_status     where it stands; when done, the findings, fixes and gaps
     list_vets      earlier vets (from here or the terminal)
-    explain_cves   kaidoku's CVE lookup: NVD, EPSS, CISA KEV, a verdict
+    explain_cves   KAIDOKU's CVE lookup: NVD, EPSS, CISA KEV, a verdict
     prove_request  ask for a person's approval of a vet's waiting active proofs
     prove_run      run them once the person approved in a terminal (ACTIVE)
 
@@ -21,10 +21,10 @@ What it never does:
   file or a yes, and every vet runs with --no-active. An active proof runs
   only through prove_run, after the person typed yes in a real terminal
   (`s33k approve`, s33k/approvals.py), for exactly what they were shown.
-- AI briefings. In a chat, the agent is already the explainer; kaidoku runs
+- AI briefings. In a chat, the agent is already the explainer; KAIDOKU runs
   with ai=False here, so nothing bills the Anthropic API key twice.
 - Read files outside its own folders: job ids only reach runs/, and
-  hosts_file only mønømi's scans folder.
+  hosts_file only MONOMI's scans folder.
 """
 
 import argparse
@@ -58,15 +58,15 @@ def monomi_scans_dir() -> str:
 
 
 def hosts_file_path(path: str) -> str:
-    """The real path of a hostnames file inside mønømi's scans folder, or a
-    ToolError. The same rule as mønømi's own server, so an agent can't be
+    """The real path of a hostnames file inside MONOMI's scans folder, or a
+    ToolError. The same rule as MONOMI's own server, so an agent can't be
     pointed at other files (like ~/.bashrc)."""
     scans = os.path.realpath(monomi_scans_dir())
     if not os.path.isabs(path):
         path = os.path.join(scans, path)  # "lab-hosts.txt" means scans/lab-hosts.txt
     real = os.path.realpath(path)  # follows ../ and links to where the file really is
     if os.path.commonpath([real, scans]) != scans:
-        raise ToolError(f"hosts_file must be inside mønømi's scans folder ({scans})")
+        raise ToolError(f"hosts_file must be inside MONOMI's scans folder ({scans})")
     if not real.lower().endswith(".txt"):
         raise ToolError("hosts_file must be a .txt file (one hostname per line)")
     if not os.path.isfile(real):
@@ -107,22 +107,22 @@ def bbot_scan_path(name: str) -> str:
 def vet_start(domain: str, hosts_file: str | None = None, program: str | None = None,
               bbot: str | None = None) -> dict:
     """Start a s33k vet of a domain in the background and return a job id at
-    once: mønømi scans it (passive: certificate logs, DNS, email records,
-    Shodan's existing data), akashi proves the leads it can with DNS and
-    registry lookups, kaidoku explains each finding, and a report is saved.
+    once: MONOMI scans it (passive: certificate logs, DNS, email records,
+    Shodan's existing data), AKASHI proves the leads it can with DNS and
+    registry lookups, KAIDOKU explains each finding, and a report is saved.
     PASSIVE ONLY: nothing is sent to the target's web servers (a broken DNS
     delegation's proof asks one of the parent zone's nameservers one DNS
     question, named in its evidence), and active proofs never run here (they
     need a person's typed yes at a terminal). A vet takes about 1-3 minutes,
-    longer when kaidoku looks up many CVEs (about 5 every 30 seconds without
+    longer when KAIDOKU looks up many CVEs (about 5 every 30 seconds without
     an NVD key, 50 with one): call vet_status with the job id then.
     One vet runs at a time. hosts_file: optional .txt of extra hostnames,
-    inside mønømi's scans folder. program: optional NAME of a bug bounty
+    inside MONOMI's scans folder. program: optional NAME of a bug bounty
     program the person set up (see list_programs), never a path: hosts its
     scope doesn't allow are set aside with the reason instead of becoming
     leads, and its exact in-scope hosts are checked too. bbot: optional NAME
     of a BBOT scan the person ran (bbot ... -om json -n NAME), never a path:
-    its in-scope hostnames are one more source for mønømi (v0.11.0; s33k
+    its in-scope hostnames are one more source for MONOMI (v0.11.0; s33k
     never runs BBOT)."""
     real = hosts_file_path(hosts_file) if hosts_file else None
     bbot_real = bbot_scan_path(bbot) if bbot is not None else None
@@ -145,7 +145,7 @@ def vet_start(domain: str, hosts_file: str | None = None, program: str | None = 
 @mcp.tool(annotations=ToolAnnotations(title="List bug bounty programs", readOnlyHint=True, openWorldHint=False))
 def list_programs() -> dict:
     """The bug bounty programs the person has set up: scope files in s33k's
-    programs/ folder (programs/<name>.txt, mønømi's scope format). Pass a
+    programs/ folder (programs/<name>.txt, MONOMI's scope format). Pass a
     program's name to vet_start to scope a vet to it. Only the person adds
     or edits programs; this lists them, with their rule counts. Reads files only."""
     return {"programs": programs.list_programs(), "folder": programs.programs_dir(), "note": UNTRUSTED}
@@ -170,7 +170,7 @@ CVES_NOTE = ("These CVEs come from Shodan matching each server's software versio
 
 
 def _hosts(locs: list) -> list:
-    """Every hostname mønømi saw on these IPs, once each, in order."""
+    """Every hostname MONOMI saw on these IPs, once each, in order."""
     return list(dict.fromkeys(h for loc in locs for h in loc.get("hosts") or []))
 
 
@@ -185,7 +185,7 @@ def _cve_row(r: dict) -> dict:
 
 def _cves_by_host(results: list) -> list:
     """One line per server: how many CVEs its banner matched, how many of those
-    kaidoku rates PATCH NOW, how many are in CISA KEV, and the top few (kaidoku's
+    KAIDOKU rates PATCH NOW, how many are in CISA KEV, and the top few (KAIDOKU's
     ranking). Counts only, from kaidoku's verdicts: nothing here changes one.
     A server matching many CVEs is usually one old version string, not many
     separate problems, so this is what to read first (v0.10.5, PlayStation:
@@ -210,7 +210,7 @@ def _cves_by_host(results: list) -> list:
 
 
 def _not_proven(n: dict) -> dict:
-    """A lead that wasn't proven, with akashi's summary when the vet kept one:
+    """A lead that wasn't proven, with AKASHI's summary when the vet kept one:
     it names the hosts the lead is about, so "L4 around_cdn" alone never
     leaves the reader guessing which server it means."""
     out = {"id": n.get("id"), "rule": n.get("rule"), "reason": n.get("reason")}
@@ -220,7 +220,7 @@ def _not_proven(n: dict) -> dict:
 
 
 def _waiting(n: dict) -> dict:
-    """An active proof that didn't run. akashi lists its exact requests only
+    """An active proof that didn't run. AKASHI lists its exact requests only
     once a scope file allows the hosts (which name reaches the origin depends
     on the scope), so without one there's no list: say so instead of showing
     an empty one, which would read as "sends nothing"."""
@@ -228,7 +228,7 @@ def _waiting(n: dict) -> dict:
     if n.get("would_send"):
         out["would_send"] = n["would_send"]
     else:
-        out["requests"] = ("listed by akashi once a scope file allows the hosts; the terminal "
+        out["requests"] = ("listed by AKASHI once a scope file allows the hosts; the terminal "
                            "command shows every request before asking for a yes")
     return out
 
@@ -257,13 +257,13 @@ def vet_summary(st: dict) -> dict:
         out["findings_more"] = len(leads) - LIST_CAP
     cut = rec.get("left_out")
     if cut:
-        # Past mønømi's top 10: never planned, so never proven (v0.9.0)
+        # Past MONOMI's top 10: never planned, so never proven (v0.9.0)
         hosts = cut.get("lead_hosts") or []
         out["left_out_by_monomi"] = {"paths": cut.get("paths", 0), "leads": cut.get("leads", 0),
                                      "lead_hosts": hosts[:LIST_CAP]}
         if len(hosts) > LIST_CAP:
             out["left_out_by_monomi"]["lead_hosts_more"] = len(hosts) - LIST_CAP
-    # How complete the scan was, and what mønømi set aside (v0.12.0, issue #4)
+    # How complete the scan was, and what MONOMI set aside (v0.12.0, issue #4)
     cov = rec.get("coverage")
     if cov:
         src = cov.get("sources") or {}
@@ -305,21 +305,21 @@ def vet_summary(st: dict) -> dict:
 def vet_status(job_id: str, detail: str = "summary") -> dict:
     """Where a vet stands: running (seconds so far, end of its log), failed
     (end of its log says why), or done. Done with detail="summary" (default):
-    the tally, each finding with akashi's verdict, proof, fix and owner
-    (plus mønømi's "notes", e.g. that email spoofing is often out of scope
+    the tally, each finding with AKASHI's verdict, proof, fix and owner
+    (plus MONOMI's "notes", e.g. that email spoofing is often out of scope
     for bug bounty programs: a label to check the program's rules, never a
-    change to the verdict), what wasn't proven and why (with akashi's
+    change to the verdict), what wasn't proven and why (with AKASHI's
     "summary" naming its hosts), active proofs waiting for a person, and the
-    CVEs mønømi saw: "cves_by_host" first (one line per server; a banner
+    CVEs MONOMI saw: "cves_by_host" first (one line per server; a banner
     matching many CVEs is usually one old version string), then each CVE,
     and "cves_note": they're version-banner matches to confirm, not proof.
-    "coverage" says how complete mønømi's scan was: "partial" when hosts came
+    "coverage" says how complete MONOMI's scan was: "partial" when hosts came
     from discovery and a source failed or was cut short (hosts may be
     missing), with every source's reason; never call a partial vet clean.
     "out_of_scope_count" and "set_aside" (rule, title, hosts, the gate's why)
-    show what mønømi left out on purpose.
+    show what MONOMI left out on purpose.
     detail="full" adds the whole Markdown report.
-    akashi decided every verdict from evidence; explanations must not change
+    AKASHI decided every verdict from evidence; explanations must not change
     one. Reads files only; sends nothing."""
     if detail not in ("summary", "full"):
         raise ToolError('detail must be "summary" or "full"')
@@ -357,7 +357,7 @@ def list_vets(domain: str | None = None, limit: int = 10) -> dict:
 
 @mcp.tool(annotations=ToolAnnotations(title="Explain CVEs", readOnlyHint=True, openWorldHint=True))
 def explain_cves(ids: list[str]) -> dict:
-    """Look up CVEs with kaidoku: the NVD record (description, CVSS, CWEs,
+    """Look up CVEs with KAIDOKU: the NVD record (description, CVSS, CWEs,
     references), EPSS exploit probability, CISA's Known Exploited
     Vulnerabilities catalog (incl. ransomware use), and a rule-based verdict
     (PATCH NOW / HIGH PRIORITY / SCHEDULE / ROUTINE / NOT SCORED) with its
@@ -420,9 +420,9 @@ def prove_run(rid: str) -> dict:
     proofs the person approved in a terminal (`s33k approve`), once: only
     the leads and exact requests they were shown, inside their scope file,
     within 15 minutes of approving. Refused if not approved yet, expired,
-    already used, or if the scope file or akashi's plan changed since.
-    Returns akashi's verdicts with kaidoku's explanation; every request is
-    in akashi's active.log, marked with this approval id."""
+    already used, or if the scope file or AKASHI's plan changed since.
+    Returns AKASHI's verdicts with KAIDOKU's explanation; every request is
+    in AKASHI's active.log, marked with this approval id."""
     from akashi import api as akashi_api
     from kaidoku import api as kaidoku_api
     from s33k import vet as vet_mod
@@ -467,7 +467,7 @@ def list_cases() -> dict:
     destructiveHint=False,   # ...and sends nothing
     openWorldHint=False))
 def app_request(case: str, kind: str = "verify") -> dict:
-    """Ask the person to approve one app-logic check (akashi): can one of
+    """Ask the person to approve one app-logic check (AKASHI): can one of
     their own test accounts read another's resource? case: a name from
     list_cases (you can't supply a file, a target or credentials). kind:
     "verify" proves it; "recheck" re-runs a confirmed one after its fix.
@@ -494,10 +494,10 @@ def app_run(rid: str) -> dict:
     test accounts. Runs the app check the person approved in a terminal,
     once: only the exact requests they were shown, inside their scope file,
     within 15 minutes of approving. Refused if not approved yet, expired,
-    already used, or if the case, scope or creds file or akashi's plan
-    changed since. Returns akashi's verdict with kaidoku's explanation (and,
+    already used, or if the case, scope or creds file or AKASHI's plan
+    changed since. Returns AKASHI's verdict with KAIDOKU's explanation (and,
     for a recheck, fixed / still_open / unclear). Passwords never appear;
-    akashi keeps only a fingerprint of the response, never the data."""
+    AKASHI keeps only a fingerprint of the response, never the data."""
     from akashi import api as akashi_api
     from kaidoku import api as kaidoku_api
     from s33k import app_approvals

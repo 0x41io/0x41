@@ -2,7 +2,7 @@
 API keys for vets, started from Claude or from a terminal.
 
 The Claude app starts `s33k mcp` without reading ~/.bashrc, so keys set
-there never reach the vets it starts, and mønømi's OTX source falls back to
+there never reach the vets it starts, and MONOMI's OTX source falls back to
 its saved copy. The tools already read their keys from the environment, and
 every vet inherits the server's, so the server loads them from one file at
 startup:

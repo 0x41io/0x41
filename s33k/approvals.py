@@ -4,7 +4,7 @@ person's typed yes in a real terminal (issue #2).
 
     request()  (MCP, prove_request)  a pending approval for a finished vet's
                                       waiting active leads; sends nothing
-    approve()  (terminal, `s33k approve RID --scope FILE`)  shows akashi's
+    approve()  (terminal, `s33k approve RID --scope FILE`)  shows AKASHI's
                                       plan with every request, asks for a
                                       typed yes, locks it all in
     claim()    (MCP, prove_run)       every check again, then marks it used
@@ -17,11 +17,11 @@ can supply a scope file, a research file or a yes; claim() takes only the
 approval id.
 
 Since v0.6.0 the record keeping, the typed yes and the single-use claim are
-mønømi's approvals core (monomi.approvalcore), the one every OSLO33 approval
+MONOMI's approvals core (monomi.approvalcore), the one every OSLO33 approval
 gate shares. "Used" is a <rid>.used file only one process can create, so
 two `s33k mcp` servers can never both run the same approval. This module
 keeps what is s33k's own: building a request from a vet's waiting leads,
-showing akashi's plan, and checking on claim that the plan still matches.
+showing AKASHI's plan, and checking on claim that the plan still matches.
 
 Each approval is one JSON file, runs/<domain>/<time>/approvals/<rid>.json,
 with every event in it (refusals too), so it's its own audit trail. Times
@@ -101,7 +101,7 @@ def default_plan(scan_path: str, scope_path: str) -> dict:
 
 
 def research_problem(path: str) -> str | None:
-    """mønømi's check of a research-header file, the one akashi uses too
+    """MONOMI's check of a research-header file, the one AKASHI uses too
     (None = usable)."""
     try:
         research_mod.load(path)
@@ -122,7 +122,7 @@ def show_plan(steps: list, out) -> None:
 
 def approve(rid: str, scope_path: str, research_path: str | None = None, *, root: str | None = None,
             now=None, plan=None, ask=input, interactive=None, out=print) -> int:
-    """`s33k approve RID --scope FILE`: show akashi's plan with every request,
+    """`s33k approve RID --scope FILE`: show AKASHI's plan with every request,
     ask for a typed yes, then lock the approval to exactly that."""
     now = now or now_utc()
     run_dir, store = _locate(rid, root)
@@ -174,7 +174,7 @@ def claim(rid: str, *, root: str | None = None, now=None, plan=None) -> dict:
     scan = os.path.join(run_dir, "scan.json")
 
     def check(data):
-        """s33k's last look: the pinned files, then akashi's plan as it is now."""
+        """s33k's last look: the pinned files, then AKASHI's plan as it is now."""
         _, problem = scope_mod.check_pinned(data["scope"]["path"], data["scope"]["sha256"], fix=_cmd(rid))
         if problem:
             return f"scope file: {problem}"
@@ -187,7 +187,7 @@ def claim(rid: str, *, root: str | None = None, now=None, plan=None) -> dict:
         now_requests = {s["id"]: list(s["requests"]) for s in p["steps"]
                         if s["id"] in data["approved_ids"] and s["active"] and s["ready"]}
         if now_requests != data["requests"]:
-            return "akashi's plan no longer matches what was approved: nothing runs (approve again)"
+            return "AKASHI's plan no longer matches what was approved: nothing runs (approve again)"
         return None
 
     data = store.claim(rid, now, check)

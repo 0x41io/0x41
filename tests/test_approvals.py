@@ -253,7 +253,7 @@ def test_cli_approve_needs_a_scope_file():
         cli.main(["approve", "k7m2-x9pq"])
 
 
-# --- shared core (v0.6.0): what s33k gains from mønømi's approvals core -----------
+# --- shared core (v0.6.0): what s33k gains from MONOMI's approvals core -----------
 
 def test_a_second_server_can_not_run_it_too(lab):
     # Another `s33k mcp` process already claimed it (its .used file exists):

@@ -1,11 +1,11 @@
 """
 App-logic checks Claude asks for, approved by a person in a terminal
-(milestone 2: akashi v0.3.1's app checks, run through s33k).
+(milestone 2: AKASHI v0.3.1's app checks, run through s33k).
 
     request()  (MCP, app_request)   a pending approval for one case file, by
                                     name, verify or recheck; sends nothing
     approve()  (terminal, `s33k approve RID --scope FILE --creds FILE`)
-                                    shows akashi's plan (every request),
+                                    shows AKASHI's plan (every request),
                                     asks for a typed yes, pins it all
     claim()    (MCP, app_run)       every check again, then marks it used
                                     BEFORE anything is sent
@@ -17,7 +17,7 @@ from the person, in the terminal. The approval pins the case file, the scope
 file and the creds file (sha256) and the exact requests shown; any change
 before the run means refuse, and nothing is sent.
 
-Records, the typed yes and the single-use claim are mønømi's approvals core
+Records, the typed yes and the single-use claim are MONOMI's approvals core
 (monomi.approvalcore), shared by every OSLO33 approval gate. Approvals live in
 app-approvals/<rid>.json; each run's result in app-runs/<rid>/.
 """
@@ -138,7 +138,7 @@ def _check_creds(creds_path: str, case_file: str) -> None:
 def approve(rid: str, scope_path: str, creds_path: str | None, research_path: str | None = None, *,
             now=None, plan=None, ask=input, interactive=None, out=print) -> int:
     """`s33k approve RID --scope FILE --creds FILE` for an app check: show
-    akashi's plan with every request, ask for a typed yes, pin it all."""
+    AKASHI's plan with every request, ask for a typed yes, pin it all."""
     now = now or now_utc()
     store = _store()
     data = store.pending(rid, now, interactive)
@@ -212,7 +212,7 @@ def claim(rid: str, *, now=None, plan=None) -> dict:
         if not p["scope"].get("in_scope"):
             return "the case's host is no longer in the scope file: nothing runs"
         if [f"{r['method']} {r['url']}" for r in p["requests"]] != data["requests"]:
-            return "akashi's plan no longer matches what was approved: nothing runs (approve again)"
+            return "AKASHI's plan no longer matches what was approved: nothing runs (approve again)"
         return None
 
     data = store.claim(rid, now, check)
@@ -223,7 +223,7 @@ def claim(rid: str, *, now=None, plan=None) -> dict:
 
 def record_result(rid: str, result: dict, *, now=None) -> None:
     """Note the run's outcome in the approval's own history (no passwords:
-    akashi's result never carries them)."""
+    AKASHI's result never carries them)."""
     store = _store()
     if result.get("error"):
         store.note(rid, "failed", now, error=result["error"])

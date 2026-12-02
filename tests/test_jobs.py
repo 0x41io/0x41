@@ -75,7 +75,7 @@ def test_a_failed_job_says_why(tmp_path):
 
 
 def test_the_log_tail_skips_banner_art(tmp_path):
-    """Found in the live check: mønømi's banner filled half the tail."""
+    """Found in the live check: MONOMI's banner filled half the tail."""
     d = tmp_path / JOB
     d.mkdir(parents=True)
     (d / "vet.log").write_text("[*] Target: example.test\n▒▓██████▓▒   ▒▓█▓▒\n  ▒▓█▓▒  ▒▓█▓▒  \n"

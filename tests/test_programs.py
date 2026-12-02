@@ -1,5 +1,5 @@
 """Bug bounty programs (v0.10.0): programs/<name>.txt, named never pathed,
-and what a program changes in a vet. No network: mønømi's scan is a stand-in."""
+and what a program changes in a vet. No network: MONOMI's scan is a stand-in."""
 
 import json
 import os
@@ -63,7 +63,7 @@ def go(tmp_path, fake, **kw):
     return tmp_path / "runs" / "shop.test" / "2026-11-22_100000"
 
 
-def test_a_scoped_vet_gives_mønømi_the_scope_and_the_exact_hosts(home, tmp_path):
+def test_a_scoped_vet_gives_monomi_the_scope_and_the_exact_hosts(home, tmp_path):
     fake = Fake()
     run_dir = go(tmp_path, fake, scope=str(home / "shop.txt"), program="shop", active=False)
     assert fake.scope_given == str(home / "shop.txt")
